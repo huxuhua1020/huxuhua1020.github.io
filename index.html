@@ -54,6 +54,7 @@ tr.rowstart td{border-top:2px solid #1a6fe8}
 #clearBtn{background:#eef3fb;color:#5a6b85}
 #backupBtn{background:#f5a623;color:#fff}
 #restoreBtn{background:#8b5cf6;color:#fff}
+#linkBtn{background:#ec4899;color:#fff}
 .rtarea{width:100%;height:130px;border:2px solid #dfe8f5;border-radius:10px;padding:8px;font-size:12px;font-family:monospace;resize:vertical;outline:none}
 .tip{font-size:11px;color:#9aa7ab;margin-top:12px;line-height:1.7}
 .toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(10px);background:rgba(34,181,115,.96);color:#fff;padding:10px 20px;border-radius:22px;font-size:14px;font-weight:800;opacity:0;transition:.25s;pointer-events:none;z-index:99;box-shadow:0 6px 20px rgba(34,181,115,.4)}
@@ -73,14 +74,8 @@ tr.rowstart td{border-top:2px solid #1a6fe8}
 <label>记录日期</label>
 <input type="date" id="dateSel">
 </div>
-<div class="sub">1~53 号棚 · 每棚上排早（蓝）、下排晚（橙） · 掉苗加减号在最后 · 防丢自动保存</div>
-<div class="legend">
-<span><i style="background:#8b5cf6"></i>微＝微量</span>
-<span><i style="background:#3a8bff"></i>少＝少量</span>
-<span><i style="background:#ff9f1c"></i>中＝中量</span>
-<span><i style="background:#e63946"></i>大＝大量</span>
-<span><i style="background:#c0392b;border-radius:50%"></i>掉苗＝加减号</span>
-</div>
+<div class="sub" id="sub"></div>
+
 <table>
 <thead><tr><th>棚号</th><th>料台量</th><th>掉苗</th></tr></thead>
 <tbody id="tb"></tbody>
@@ -92,8 +87,9 @@ tr.rowstart td{border-top:2px solid #1a6fe8}
 <button id="clearBtn" onclick="clearAll()">清空</button>
 <button id="backupBtn" onclick="backupAll()">备份</button>
 <button id="restoreBtn" onclick="openRestore()">恢复</button>
+<button id="linkBtn" onclick="backupLink()">备份链接</button>
 </div>
-<div class="tip">提示：每棚上排是「早」（蓝）、下排是「晚」（橙），背景大字可分辨；点「微/少/中/大」标记，最后一列掉苗用 − / + 加减，大于 0 变红。切后台/锁屏回来不会丢。</div>
+
 </div>
 <div class="toast" id="toast">✓ 已自动保存</div>
 
@@ -177,7 +173,7 @@ function dropCell(r,t){
 }
 function render(){
   var sub=document.querySelector('.sub');
-  if(sub)sub.innerHTML=isLockedDate()?'<b style="color:#d9482b">🔒 超过24小时，已锁定：只能查看、复制、导出，不能修改</b>':'1~53 号棚 · 每棚上排早（蓝）、下排晚（橙） · 掉苗加减号在最后 · 防丢自动保存';
+  if(sub)sub.innerHTML=isLockedDate()?'<b style="color:#d9482b">🔒 超过24小时，已锁定：只能查看、复制、导出，不能修改</b>':'';
   var tb=document.getElementById('tb');tb.innerHTML='';
   rows.forEach(function(r){
     var tr1=document.createElement('tr');tr1.className='rowstart';
@@ -224,6 +220,12 @@ function backupAll(){
   }catch(e){}
   var t=document.getElementById('toast');t.textContent='✓ 已备份（已复制+下载）';t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},1600);
 }
+function backupLink(){
+  save();
+  var url=location.origin+location.pathname+'#'+encodeURIComponent(JSON.stringify(DB));
+  function done(){var t=document.getElementById('toast');t.textContent='✓ 已复制备份链接，发微信存好';t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},2200);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done).catch(function(){prompt('长按复制备份链接发微信：',url);});}else{prompt('长按复制备份链接发微信：',url);}
+}
 function openRestore(){document.getElementById('restoreTa').value='';document.getElementById('restoreModal').classList.add('show');}
 function closeRestore(){document.getElementById('restoreModal').classList.remove('show');}
 function doRestore(){
@@ -256,6 +258,7 @@ function exportCSV(){
     try{
       var o=JSON.parse(decodeURIComponent(location.hash.slice(1)));
       if(o&&o.d&&o.r){ curDate=o.d; rows=expand(o.r); DB[curDate]=rows; try{localStorage.setItem(DBKEY,JSON.stringify(DB));}catch(e){} restored=true; }
+      else if(o&&typeof o==='object'){ DB=o; curDate=(o[todayStr()]?todayStr():Object.keys(o)[0])||todayStr(); rows=DB[curDate]||initRows(); try{localStorage.setItem(DBKEY,JSON.stringify(DB));}catch(e){} restored=true; }
     }catch(e){}
   }
   if(!restored){ loadDate(curDate); }
