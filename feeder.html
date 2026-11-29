@@ -50,6 +50,7 @@ th:nth-child(3){width:40%}
 .rtarea{width:100%;height:130px;border:2px solid #dfe8f5;border-radius:10px;padding:8px;font-size:12px;font-family:monospace;resize:vertical;outline:none}
 #backupBtn{background:#f5a623;color:#fff}
 #restoreBtn{background:#8b5cf6;color:#fff}
+#linkBtn{background:#ec4899;color:#fff}
 .toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(10px);background:rgba(34,181,115,.96);color:#fff;padding:10px 20px;border-radius:22px;font-size:14px;font-weight:800;opacity:0;transition:.25s;pointer-events:none;z-index:99}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -77,6 +78,7 @@ th:nth-child(3){width:40%}
 <div class="tools">
 <button id="copyBtn" onclick="copyAll()">复制整张表</button>
 <button id="backupBtn" onclick="backupAll()">备份</button>
+<button id="linkBtn" onclick="backupLink()">备份链接</button>
 <button id="restoreBtn" onclick="openRestore()">恢复</button>
 <button id="clearBtn" onclick="clearAll()">清空重量</button>
 </div>
@@ -193,6 +195,12 @@ function doRestore(){
     alert('恢复成功！共'+Object.keys(o).length+'天记录');
   }catch(e){alert('内容格式不对，请检查是否完整复制了备份文字');}
 }
+function backupLink(){
+  saveDB();
+  var url=location.origin+location.pathname+'#'+encodeURIComponent(JSON.stringify(DB));
+  function done(){showTxt('✓ 已复制备份链接，发微信存好');}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done).catch(function(){prompt('长按复制备份链接发微信：',url);});}else{prompt('长按复制备份链接发微信：',url);}
+}
 function copyAll(){
   var d=getD(), T=getT(), r=getRec();
   var lines=['各棚投料间隔（'+curDate+'｜投'+d+'秒 / '+T+'分钟）'];
@@ -214,6 +222,9 @@ document.getElementById('d').addEventListener('input',function(){if(isLocked())r
 document.getElementById('T').addEventListener('change',function(){if(isLocked())return;getRec().T=getT();saveDB();for(var i=1;i<=N;i++)updateGap(i);});
 document.getElementById('dateSel').addEventListener('change',function(){switchDate(this.value||todayStr());});
 loadDB();
+if(location.hash&&location.hash.length>1){
+  try{var hb=JSON.parse(decodeURIComponent(location.hash.slice(1)));if(hb&&typeof hb==='object'){DB=hb;saveDB();}}catch(e){}
+}
 switchDate(todayStr());
 </script>
 </body>
