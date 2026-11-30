@@ -131,6 +131,7 @@ function isLockedDate(){return curDate!==todayStr();}
 function showLocked(){var t=document.getElementById('toast');t.textContent='🔒 超24小时，已锁定只读';t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},1400);}
 function isDouble(key){var now=Date.now();if(clickMap[key]&&now-clickMap[key]<420){clickMap[key]=0;return true;}clickMap[key]=now;return false;}
 function showSaved(){var t=document.getElementById('toast');t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},1100);}
+function showMsg(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},1600);}
 function initRows(){var a=[];for(var i=1;i<=53;i++)a.push({id:i,m:'',e:'',mD:0,eD:0});return a;}
 function compact(rs){return rs.filter(function(r){return r.m||r.e||r.mD>0||r.eD>0;}).map(function(r){return [r.id,r.m||'',r.e||'',r.mD||0,r.eD||0];});}
 function expand(arr){var map={};arr.forEach(function(a){map[a[0]]={id:a[0],m:a[1]||'',e:a[2]||'',mD:a[3]||0,eD:a[4]||0};});var res=[];for(var i=1;i<=53;i++)res.push(map[i]||{id:i,m:'',e:'',mD:0,eD:0});return res;}
@@ -191,20 +192,30 @@ function addRow(){if(isLockedDate()){showLocked();return;}var maxId=0;rows.forEa
 function clearAll(){if(isLockedDate()){showLocked();return;}if(!confirm('确定清空【'+curDate+'】的记录吗？（棚号保留）'))return;rows.forEach(function(r){r.m='';r.e='';r.mD=0;r.eD=0;});save();render();}
 function segText(label,val,drop){
   var s=label+':';
-  if(val)s+=val;
-  if(drop>0)s+='(掉苗'+drop+'只)';
+  if(val)s+=String(val).replace(/量/g,'');
+  if(drop>0)s+='(掉'+drop+')';
   return s;
 }
+function dw(s){var w=0;for(var i=0;i<s.length;i++){w+=(s.charCodeAt(i)>127?2:1);}return w;}
+function padW(s,target){var w=dw(s);if(w>=target)return s;return s+' '.repeat(target-w);}
 function buildText(mode){
   mode=mode||'all';
   var head='【料台查询记录】'+curDate;
   if(mode==='m')head+=' 早上';else if(mode==='e')head+=' 晚上';
   var out=head+'\n';var any=false;
   rows.forEach(function(r){
-    var parts=[];
-    if((mode==='m'||mode==='all') && (r.m||r.mD>0)) parts.push(segText('早',r.m,r.mD));
-    if((mode==='e'||mode==='all') && (r.e||r.eD>0)) parts.push(segText('晚',r.e,r.eD));
-    if(parts.length){any=true;out+=r.id+'号  '+parts.join('  ')+'\n';}
+    var hasE=(r.m||r.mD>0), hasL=(r.e||r.eD>0);
+    var ep=segText('早',r.m,r.mD), lp=segText('晚',r.e,r.eD);
+    var head=String(r.id).padStart(2,' ')+' ';
+    var line='';
+    if(mode==='m'){ if(hasE)line=head+ep; }
+    else if(mode==='e'){ if(hasL)line=head+lp; }
+    else{
+      var left=head+(hasE?ep:'');
+      if(hasL){var pad=24-dw(left)-dw(lp); if(!hasE)pad+=3; if(pad<1)pad=1; line=left+' '.repeat(pad)+lp;}
+      else if(hasE){line=left;}
+    }
+    if(line){any=true;out+=line+'\n';}
   });
   if(!any)out+='（暂无记录）\n';
   return out;
@@ -242,11 +253,11 @@ function doRestore(){
 }
 function closeModal(){document.getElementById('modal').classList.remove('show');}
 function doCopy(mode){closeModal();var txt=buildText(mode);
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){alert('已复制，去微信粘贴发送即可');}).catch(function(){fallbackCopy(txt);});}else{fallbackCopy(txt);}}
-function fallbackCopy(txt){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');alert('已复制，去微信粘贴发送即可');}catch(e){prompt('请长按全选复制：',txt);}document.body.removeChild(ta);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){showMsg('✓ 复制成功，去微信粘贴');}).catch(function(){fallbackCopy(txt);});}else{fallbackCopy(txt);}}
+function fallbackCopy(txt){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');showMsg('✓ 复制成功，去微信粘贴');}catch(e){prompt('请长按全选复制：',txt);}document.body.removeChild(ta);}
 function exportCSV(){
-  var lines=['日期,棚号,早,早掉苗数,晚,晚掉苗数'];
-  rows.forEach(function(r){lines.push(curDate+','+r.id+','+(r.m||'')+','+(r.mD>0?r.mD:'')+','+(r.e||'')+','+(r.eD>0?r.eD:'')+'');});
+  var lines=['日期,'+curDate,'棚号,早,早掉苗数,晚,晚掉苗数'];
+  rows.forEach(function(r){lines.push(r.id+','+(r.m||'')+','+(r.mD>0?r.mD:'')+','+(r.e||'')+','+(r.eD>0?r.eD:'')+'');});
   var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='料台查询记录_'+curDate+'.csv';
   document.body.appendChild(a);a.click();document.body.removeChild(a);
