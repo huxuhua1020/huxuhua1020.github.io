@@ -82,25 +82,15 @@ tr.rowstart td{border-top:2px solid #1a6fe8}
 </table>
 <div class="tools">
 <button id="copyBtn" onclick="copyText()">复制记录（发微信）</button>
-<button id="csvBtn" onclick="exportCSV()">下载表格（Excel）</button>
 <button id="addBtn" onclick="addRow()">＋ 添加棚</button>
 <button id="clearBtn" onclick="clearAll()">清空</button>
-<button id="backupBtn" onclick="backupAll()">备份</button>
-<button id="restoreBtn" onclick="openRestore()">恢复</button>
 <button id="linkBtn" onclick="backupLink()">备份链接</button>
 </div>
 
 </div>
 <div class="toast" id="toast">✓ 已自动保存</div>
 
-<div class="modal" id="restoreModal">
-  <div class="mbox">
-    <div class="mtitle">粘贴备份数据恢复</div>
-    <textarea class="rtarea" id="restoreTa" placeholder="把备份的那段文字粘贴到这里，再点恢复"></textarea>
-    <button class="mbtn" onclick="doRestore()">恢复</button>
-    <button class="mbtn cancel" onclick="closeRestore()">取消</button>
-  </div>
-</div>
+
 
 <div class="modal" id="modal">
   <div class="mbox">
