@@ -120,7 +120,8 @@ function getT(){return parseInt(document.getElementById('T').value)||30;}
 function calcGap(w){
   if(!(w>0)) return null;
   var d=getD(), T=getT()*60;
-  var n=Math.ceil(w*500/(d*RATE));
+  var per=(d===0.5)?30:(d*RATE);
+  var n=Math.ceil(w*500/per);
   var g=T/n-d;
   if(g<0) return {err:true};
   return {g:Math.round(g), over:g>60};
