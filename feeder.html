@@ -198,7 +198,8 @@ function doRestore(){
 }
 function backupLink(){
   saveDB();
-  var url=location.origin+location.pathname+'#'+encodeURIComponent(JSON.stringify(DB));
+  var mini={};for(var d in DB){var rec=DB[d];if(rec&&rec.w&&Object.keys(rec.w).length){mini[d]=rec;}}
+  var url=location.origin+location.pathname+'#'+encodeURIComponent(JSON.stringify(mini));
   function done(){showTxt('✓ 已复制备份链接，发微信存好');}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done).catch(function(){prompt('长按复制备份链接发微信：',url);});}else{prompt('长按复制备份链接发微信：',url);}
 }
