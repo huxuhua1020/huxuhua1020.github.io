@@ -99,10 +99,29 @@ th:nth-child(3){width:40%}
 <script>
 var RATE=43, N=53;
 var DBKEY='feederDB_v1';
+var GH_TOKEN=localStorage.getItem('gh_token')||'';
+var GIST_ID='bdb2b99534dfe93b1283a25eb65a4b2b';
+var GIST_FILE='feeder.json';
+var ghH={'Authorization':'token '+GH_TOKEN,'Accept':'application/vnd.github+json'};
+function cloudLoad(cb){
+  if(!GH_TOKEN){var t=prompt('首次使用云端同步，请粘贴 GitHub Token（只需一次）：');if(t){GH_TOKEN=t.trim();localStorage.setItem('gh_token',GH_TOKEN);}else{cb(false);return;}}
+  fetch('https://api.github.com/gists/'+GIST_ID,{headers:ghH}).then(function(r){return r.json();}).then(function(g){
+    var f=g.files&&g.files[GIST_FILE];
+    if(f&&f.content){try{var d=JSON.parse(f.content);if(d&&typeof d==='object'&&Object.keys(d).length){DB=d;try{localStorage.setItem(DBKEY,JSON.stringify(DB));}catch(e){}cb(true);return;}}catch(e){}}
+    cb(false);
+  }).catch(function(){cb(false);});
+}
+function cloudSave(){
+  if(!GH_TOKEN)return;
+  var data=JSON.stringify(DB);
+  var b={files:{}};b.files[GIST_FILE]={content:data};
+  fetch('https://api.github.com/gists/'+GIST_ID,{method:'PATCH',headers:ghH,body:JSON.stringify(b)}).catch(function(){});
+}
+if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().then(function(g){console.log(g?'已获得持久化存储权限':'未获得，数据仍可能被清理');});}
 var DB={}, curDate='';
 function todayStr(){var n=new Date();function p(x){return x<10?'0'+x:x;}return n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate());}
 function loadDB(){try{DB=JSON.parse(localStorage.getItem(DBKEY)||'{}');}catch(e){DB={};}}
-function saveDB(){try{localStorage.setItem(DBKEY,JSON.stringify(DB));}catch(e){}}
+function saveDB(){try{localStorage.setItem(DBKEY,JSON.stringify(DB));}catch(e){}cloudSave();}
 function getRec(){if(!DB[curDate])DB[curDate]={d:1,T:30,w:{}};return DB[curDate];}
 function isLocked(){return curDate!==todayStr();}
 function cn2num(str){
@@ -228,6 +247,7 @@ if(location.hash&&location.hash.length>1){
   try{var hb=JSON.parse(decodeURIComponent(location.hash.slice(1)));if(hb&&typeof hb==='object'){DB=hb;saveDB();}}catch(e){}
 }
 switchDate(todayStr());
+cloudLoad(function(ok){if(ok){switchDate(DB[todayStr()]?todayStr():(Object.keys(DB)[0]||todayStr()));}});
 </script>
 </body>
 </html>
