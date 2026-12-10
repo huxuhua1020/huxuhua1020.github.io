@@ -110,6 +110,25 @@ var OPTS=[
  {k:'大量',s:'大'}
 ];
 var DBKEY='***';
+var GH_TOKEN=localStorage.getItem('gh_token')||'';
+var GIST_ID='bdb2b99534dfe93b1283a25eb65a4b2b';
+var GIST_FILE='liaotai.json';
+var ghH={'Authorization':'token '+GH_TOKEN,'Accept':'application/vnd.github+json'};
+function cloudLoad(cb){
+  if(!GH_TOKEN){var t=prompt('首次使用云端同步，请粘贴 GitHub Token（只需一次）：');if(t){GH_TOKEN=t.trim();localStorage.setItem('gh_token',GH_TOKEN);}else{cb(false);return;}}
+  fetch('https://api.github.com/gists/'+GIST_ID,{headers:ghH}).then(function(r){return r.json();}).then(function(g){
+    var f=g.files&&g.files[GIST_FILE];
+    if(f&&f.content){try{var d=JSON.parse(f.content);if(d&&typeof d==='object'&&Object.keys(d).length){DB=d;try{localStorage.setItem(DBKEY,JSON.stringify(DB));}catch(e){}cb(true);return;}}catch(e){}}
+    cb(false);
+  }).catch(function(){cb(false);});
+}
+function cloudSave(){
+  if(!GH_TOKEN)return;
+  var data=JSON.stringify(DB);
+  var b={files:{}};b.files[GIST_FILE]={content:data};
+  fetch('https://api.github.com/gists/'+GIST_ID,{method:'PATCH',headers:ghH,body:JSON.stringify(b)}).catch(function(){});
+}
+if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().then(function(g){console.log(g?'已获得持久化存储权限':'未获得，数据仍可能被清理');});}
 var DB={};
 try{DB=JSON.parse(localStorage.getItem(DBKEY))||{};}catch(e){DB={};}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
@@ -126,7 +145,7 @@ function initRows(){var a=[];for(var i=1;i<=53;i++)a.push({id:i,m:'',e:'',mD:0,e
 function compact(rs){return rs.filter(function(r){return r.m||r.e||r.mD>0||r.eD>0;}).map(function(r){return [r.id,r.m||'',r.e||'',r.mD||0,r.eD||0];});}
 function expand(arr){var map={};arr.forEach(function(a){map[a[0]]={id:a[0],m:a[1]||'',e:a[2]||'',mD:a[3]||0,eD:a[4]||0};});var res=[];for(var i=1;i<=53;i++)res.push(map[i]||{id:i,m:'',e:'',mD:0,eD:0});return res;}
 function writeHash(){try{var h=encodeURIComponent(JSON.stringify({d:curDate,r:compact(rows)}));history.replaceState(null,'','#'+h);}catch(e){}}
-function save(){DB[curDate]=rows;try{localStorage.setItem(DBKEY,JSON.stringify(DB));}catch(e){}showSaved();}
+function save(){DB[curDate]=rows;try{localStorage.setItem(DBKEY,JSON.stringify(DB));}catch(e){}showSaved();cloudSave();}
 function loadDate(d){curDate=d;rows=DB[curDate]||initRows();rows.forEach(function(r){if(r.mD===undefined)r.mD=0;if(r.eD===undefined)r.eD=0;});}
 function switchDate(d){save();loadDate(d);render();}
 function optsCell(r,t){
@@ -223,7 +242,8 @@ function backupAll(){
 }
 function backupLink(){
   save();
-  var url=location.origin+location.pathname+'#'+encodeURIComponent(JSON.stringify(DB));
+  var mini={};for(var d in DB){var c=compact(DB[d]);if(c.length)mini[d]=c;}
+  var url=location.origin+location.pathname+'#m'+encodeURIComponent(JSON.stringify(mini));
   function done(){var t=document.getElementById('toast');t.textContent='✓ 已复制备份链接，发微信存好';t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},2200);}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done).catch(function(){prompt('长按复制备份链接发微信：',url);});}else{prompt('长按复制备份链接发微信：',url);}
 }
@@ -257,15 +277,23 @@ function exportCSV(){
   var restored=false;
   if(location.hash&&location.hash.length>1){
     try{
-      var o=JSON.parse(decodeURIComponent(location.hash.slice(1)));
-      if(o&&o.d&&o.r){ curDate=o.d; rows=expand(o.r); DB[curDate]=rows; try{localStorage.setItem(DBKEY,JSON.stringify(DB));}catch(e){} restored=true; }
-      else if(o&&typeof o==='object'){ DB=o; curDate=(o[todayStr()]?todayStr():Object.keys(o)[0])||todayStr(); rows=DB[curDate]||initRows(); try{localStorage.setItem(DBKEY,JSON.stringify(DB));}catch(e){} restored=true; }
+      var raw=decodeURIComponent(location.hash.slice(1));
+      if(raw.charAt(0)==='m'){
+        var mini=JSON.parse(raw.slice(1));DB={};for(var dd in mini){DB[dd]=expand(mini[dd]);}
+        curDate=(DB[todayStr()]?todayStr():Object.keys(DB)[0])||todayStr();rows=DB[curDate]||initRows();
+        try{localStorage.setItem(DBKEY,JSON.stringify(DB));}catch(e){} restored=true;
+      }else{
+        var o=JSON.parse(raw);
+        if(o&&o.d&&o.r){ curDate=o.d; rows=expand(o.r); DB[curDate]=rows; try{localStorage.setItem(DBKEY,JSON.stringify(DB));}catch(e){} restored=true; }
+        else if(o&&typeof o==='object'){ DB=o; curDate=(o[todayStr()]?todayStr():Object.keys(o)[0])||todayStr(); rows=DB[curDate]||initRows(); try{localStorage.setItem(DBKEY,JSON.stringify(DB));}catch(e){} restored=true; }
+      }
     }catch(e){}
   }
   if(!restored){ loadDate(curDate); }
   document.getElementById('dateSel').value=curDate;
   document.getElementById('dateSel').addEventListener('change',function(){switchDate(this.value||todayStr());});
   render();
+  cloudLoad(function(ok){if(ok){if(!DB[curDate]){curDate=(DB[todayStr()]?todayStr():(Object.keys(DB)[0]||todayStr()));}loadDate(curDate);document.getElementById('dateSel').value=curDate;render();}});
 })();
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 </script>
