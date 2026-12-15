@@ -2,300 +2,558 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>料台查询记录表</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1a6fe8">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="料台记录">
-<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+<title>投料间隔计算器</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#eaf2ff 0%,#f7faff 100%);color:#1a2332;padding:8px;min-height:100vh}
-.card{background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(26,111,232,.12);padding:14px 8px;max-width:100%;margin:0 auto}
-h1{font-size:18px;margin:0 0 6px;color:#12335f}
-.datebar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.datebar label{font-size:13px;font-weight:800;color:#3a4a63;white-space:nowrap}
-.datebar input{flex:1;font-size:16px;font-weight:800;color:#1a6fe8;padding:9px 10px;border:2px solid #dfe8f5;border-radius:10px;background:#f8fbff;outline:none}
-.sub{font-size:12px;color:#8a97ab;margin-bottom:8px;line-height:1.6}
-.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:#5a6b85;margin-bottom:10px}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:3px;vertical-align:middle}
-table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
-th,td{border:1px solid #e3ebf7;padding:5px 3px;text-align:center;vertical-align:middle}
-th{font-size:14px;font-weight:800;position:sticky;top:0;z-index:2;background:#12335f;color:#fff;padding:9px 3px}
-th:nth-child(1){width:38px}
-th:nth-child(3){width:70px}
-.pz{font-weight:900;color:#fff;background:#1a6fe8;font-size:15px;position:relative}
-tr.rowstart td.pz{border-top:2px solid #fff}
-.oc{position:relative;background:#eff5ff;padding:6px 4px}
-.oc.e{background:#fff8ec}
-.oc::before{content:attr(data-l);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:44px;font-weight:900;color:rgba(26,111,232,.80);pointer-events:none;letter-spacing:12px;line-height:1}
-.oc.e::before{color:rgba(232,137,12,.84)}
-tr.rowstart td{border-top:2px solid #1a6fe8}
-.opts{position:relative;z-index:1;display:flex;gap:3px;justify-content:center}
-.opt{flex:1;border:1.5px solid #dfe8f5;background:rgba(255,255,255,.82);border-radius:7px;padding:18px 0;font-size:18px;font-weight:800;color:#9aa7ab;cursor:pointer;transition:.12s;line-height:1}
-.opt:active{transform:scale(.94)}
-.opt.pending{animation:pulse .4s}
-.dbtn.pending{animation:pulse .4s}
-@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(.86);box-shadow:0 0 0 2px #ff9f1c}100%{transform:scale(1)}}
-.droprow{display:flex;align-items:center;justify-content:center;border:1.5px solid #e9b3b8;background:#fff8f8;border-radius:7px;overflow:hidden;transition:.15s}
-.droprow.on{background:#e63946;border-color:#e63946}
-.dbtn{width:32%;border:none;background:transparent;color:#c0392b;font-size:17px;font-weight:900;padding:16px 0;cursor:pointer;line-height:1}
-.droprow.on .dbtn{color:#fff}
-.dbtn:active{background:rgba(0,0,0,.08)}
-.dval{flex:1;font-size:14px;font-weight:900;color:#c0392b;text-align:center}
-.droprow.on .dval{color:#fff}
-.tools{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
-.tools button{flex:1;min-width:100px;border:none;border-radius:12px;padding:12px;font-size:14px;font-weight:700;cursor:pointer}
-#addBtn{background:#1a6fe8;color:#fff}
-#copyBtn{background:#22b573;color:#fff}
-#csvBtn{background:#8b5cf6;color:#fff}
-#clearBtn{background:#eef3fb;color:#5a6b85}
-#backupBtn{background:#f5a623;color:#fff}
-#restoreBtn{background:#8b5cf6;color:#fff}
-#linkBtn{background:#ec4899;color:#fff}
-.rtarea{width:100%;height:130px;border:2px solid #dfe8f5;border-radius:10px;padding:8px;font-size:12px;font-family:monospace;resize:vertical;outline:none}
-.tip{font-size:11px;color:#9aa7ab;margin-top:12px;line-height:1.7}
-.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(10px);background:rgba(34,181,115,.96);color:#fff;padding:10px 20px;border-radius:22px;font-size:14px;font-weight:800;opacity:0;transition:.25s;pointer-events:none;z-index:99;box-shadow:0 6px 20px rgba(34,181,115,.4)}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center;z-index:200}
-.modal.show{display:flex}
-.mbox{background:#fff;width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px}
-.mtitle{font-size:15px;font-weight:800;color:#12335f;text-align:center;margin-bottom:2px}
-.mbtn{border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:800;background:#eef5ff;color:#1a6fe8;cursor:pointer}
-.mbtn.cancel{background:#f2f4f7;color:#8a97ab}
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    padding: 10px;
+    background: linear-gradient(180deg, #eef4fb 0%, #f3f6fa 100%);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Microsoft YaHei", sans-serif;
+    color: #1e293b;
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+  }
+  input, select, button { touch-action: manipulation; }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  .card {
+    background: #fff; border-radius: 16px; padding: 12px;
+    box-shadow: 0 4px 18px rgba(15,23,42,.08);
+    margin-bottom: 10px;
+  }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+  .field { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 700; color: #64748b; }
+  input[type=number], input[type=date], select {
+    padding: 6px 8px; border: 1px solid #d5dde8; border-radius: 8px;
+    font-size: 16px; width: 100px; background: #fff; color: #1e293b; outline: none;
+  }
+  input:focus, select:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,.18); }
+  .check { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: #64748b; }
+  .check input { width: 16px; height: 16px; }
+  button { padding: 8px 12px; border: 0; border-radius: 9px; cursor: pointer; font-size: 14px; font-weight: 800; }
+  button.gray { background: #e2e8f0; color: #475569; }
+  .summary {
+    margin-top: 10px; padding: 8px 10px; background: #f8fafc;
+    border: 1px solid #e5e9f0; border-radius: 10px;
+    font-size: 12px; color: #475569; line-height: 1.6;
+  }
+  .warn {
+    margin-top: 4px; padding: 5px 8px; border-radius: 6px;
+    background: #fff4e5; border: 1px solid #ffd8a8;
+    color: #b45309; font-size: 12px; font-weight: 800;
+  }
+  .table-card { padding: 0; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  thead th {
+    background: linear-gradient(180deg, #1e293b, #0f172a);
+    color: #fff; font-size: 14px; font-weight: 800;
+    padding: 10px 4px; letter-spacing: 1px;
+    position: sticky; top: 0; z-index: 3;
+  }
+  th:nth-child(1), td:nth-child(1) { width: 18%; }
+  th:nth-child(2), td:nth-child(2) { width: 40%; }
+  th:nth-child(3), td:nth-child(3) { width: 42%; }
+  tbody td {
+    padding: 3px 2px; border-bottom: 1px solid #eef2f7;
+    text-align: center; vertical-align: middle;
+  }
+  tbody tr:nth-child(even) td { background: #f8fafc; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr { scroll-margin-top: 90px; scroll-margin-bottom: 220px; }
+  .shed { font-size: 23px; font-weight: 900; color: #334155; font-variant-numeric: tabular-nums; }
+  .rec { font-size: 26px; font-weight: 900; color: #059669; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .rec.muted { color: #cbd5e1; font-size: 20px; font-weight: 700; }
+  .rec.bad { color: #dc2626; font-size: 16px; }
+  .rec.over { color: #d97706; }
+  .jin {
+    width: 100%; text-align: center; font-size: 24px; font-weight: 800;
+    padding: 4px 4px; border: 1px solid #e2e8f0; border-radius: 8px;
+    background: #fff; color: #1e293b; font-variant-numeric: tabular-nums;
+    -moz-appearance: textfield;
+  }
+  .jin::-webkit-outer-spin-button,
+  .jin::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .jin:focus { border-color: #10b981; box-shadow: 0 0 0 2px rgba(16,185,129,.18); outline: none; }
+  .total-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 14px;
+    background: linear-gradient(180deg, #ecfdf5, #d1fae5);
+    border-top: 1px solid #a7f3d0;
+    font-size: 16px; color: #065f46; font-weight: 800;
+  }
+  .total-bar b { font-size: 24px; color: #047857; font-variant-numeric: tabular-nums; }
+  .copy-btn {
+    padding: 12px 18px; border-radius: 10px; font-size: 16px; font-weight: 900;
+    background: linear-gradient(180deg, #16a34a, #15803d); color: #fff;
+    box-shadow: 0 4px 12px rgba(22,163,74,.32); border: 0; cursor: pointer; white-space: nowrap;
+  }
+  .copy-btn:active { transform: translateY(1px); }
+  .copy-box {
+    position: fixed; inset: 0; background: rgba(15,23,42,.55);
+    display: none; align-items: center; justify-content: center; z-index: 99; padding: 16px;
+  }
+  .copy-box.show { display: flex; }
+  .copy-inner { background: #fff; border-radius: 14px; padding: 14px; width: 100%; max-width: 520px; }
+  .copy-inner textarea {
+    width: 100%; height: 260px; font-size: 16px; line-height: 1.6;
+    border: 1px solid #d5dde8; border-radius: 8px; padding: 8px; resize: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .copy-inner .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+  .copy-inner .row button { padding: 8px 14px; font-size: 14px; }
+  .copy-inner .row button.primary { background: #16a34a; color: #fff; }
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+    background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 10px;
+    font-size: 14px; font-weight: 700; opacity: 0; pointer-events: none;
+    transition: opacity .2s; z-index: 100; white-space: nowrap;
+  }
+  .toast.show { opacity: .95; }
+  @media (max-width: 380px) {
+    .field input[type=number], .field select { width: 88px; font-size: 16px; }
+    .shed { font-size: 20px; }
+    .rec { font-size: 23px; }
+    .jin { font-size: 21px; }
+  }
 </style>
 </head>
 <body>
-<div class="card">
-<h1>料台查询记录表</h1>
-<div class="datebar">
-<label>记录日期</label>
-<input type="date" id="dateSel">
+<div class="wrap">
+
+  <div class="card">
+    <div class="toolbar">
+      <div class="field">日期
+        <input id="dateInput" type="date">
+      </div>
+      <div class="field">出料档位
+        <select id="speedSel" onchange="calcAll()">
+          <option value="43" selected>43克/秒</option>
+          <option value="36">36克/秒</option>
+        </select>
+      </div>
+      <div class="field">投料时长(秒)
+        <input id="pourTime" type="number" step="0.1" min="0.1" value="1" oninput="calcAll()">
+      </div>
+      <div class="field">总时长
+        <select id="totalSel" onchange="onTotalChange()">
+          <option value="30">30分钟</option>
+          <option value="45">45分钟</option>
+          <option value="60">60分钟</option>
+          <option value="custom">自定义</option>
+        </select>
+      </div>
+      <div class="field" id="customTotalBox" style="display:none;">自定义分钟
+        <input id="customTotal" type="number" min="1" step="1" value="60" oninput="calcAll()">
+      </div>
+      <div class="field">间歇模式
+        <select id="modeSel" onchange="onModeChange()">
+          <option value="continuous">连续工作</option>
+          <option value="10-10">工作10/停10</option>
+          <option value="custom">自定义</option>
+        </select>
+      </div>
+      <div class="field" id="customWorkSegBox" style="display:none;">每段工作(分)
+        <input id="customWorkSeg" type="number" min="1" step="1" value="10" oninput="calcAll()">
+      </div>
+      <div class="field" id="customRestBox" style="display:none;">每段停(分)
+        <input id="customRest" type="number" min="0" step="1" value="10" oninput="calcAll()">
+      </div>
+      <label class="check">
+        <input id="lastWait" type="checkbox" onchange="calcAll()">
+        最后一次后也等
+      </label>
+      <button class="gray" onclick="clearJin()">清空斤数</button>
+    </div>
+    <div id="summary" class="summary"></div>
+  </div>
+
+  <div class="card table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>棚号</th>
+          <th>间隔(秒)</th>
+          <th>斤数</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="total-bar">
+      <span>合计：<b id="totalJin">0.0</b> 斤</span>
+      <button class="copy-btn" onclick="copyResult()">复制发微信</button>
+    </div>
+  </div>
+
 </div>
-<div class="sub" id="sub"></div>
 
-<table>
-<thead><tr><th>棚号</th><th>料台量</th><th>掉苗</th></tr></thead>
-<tbody id="tb"></tbody>
-</table>
-<div class="tools">
-<button id="copyBtn" onclick="copyText()">复制记录（发微信）</button>
-<button id="addBtn" onclick="addRow()">＋ 添加棚</button>
-<button id="clearBtn" onclick="clearAll()">清空</button>
-<button id="linkBtn" onclick="backupLink()">备份链接</button>
-</div>
-
-</div>
-<div class="toast" id="toast">✓ 已自动保存</div>
-
-
-
-<div class="modal" id="modal">
-  <div class="mbox">
-    <div class="mtitle">复制哪一段记录？</div>
-    <button class="mbtn" onclick="doCopy('m')">只导早上</button>
-    <button class="mbtn" onclick="doCopy('e')">只导晚上</button>
-    <button class="mbtn" onclick="doCopy('all')">早晚全部</button>
-    <button class="mbtn cancel" onclick="closeModal()">取消</button>
+<div id="copyBox" class="copy-box">
+  <div class="copy-inner">
+    <textarea id="copyText" readonly></textarea>
+    <div class="row">
+      <button class="gray" onclick="hideCopyBox()">关闭</button>
+      <button class="primary" onclick="copyFromBox()">再复制一次</button>
+    </div>
   </div>
 </div>
 
+<div id="toast" class="toast"></div>
+
 <script>
-var OPTS=[
- {k:'微量',s:'微'},
- {k:'少量',s:'少'},
- {k:'中量',s:'中'},
- {k:'大量',s:'大'}
-];
-var DBKEY='***';
-var GH_TOKEN=localStorage.getItem('gh_token')||'';
-var GIST_ID='bdb2b99534dfe93b1283a25eb65a4b2b';
-var GIST_FILE='liaotai.json';
-var ghH={'Authorization':'token '+GH_TOKEN,'Accept':'application/vnd.github+json'};
-function cloudLoad(cb){
-  if(!GH_TOKEN){var t=prompt('首次使用云端同步，请粘贴 GitHub Token（只需一次）：');if(t){GH_TOKEN=t.trim();localStorage.setItem('gh_token',GH_TOKEN);}else{cb(false);return;}}
-  fetch('https://api.github.com/gists/'+GIST_ID,{headers:ghH}).then(function(r){return r.json();}).then(function(g){
-    var f=g.files&&g.files[GIST_FILE];
-    if(f&&f.content){try{var d=JSON.parse(f.content);if(d&&typeof d==='object'&&Object.keys(d).length){DB=d;try{localStorage.setItem(DBKEY,JSON.stringify(DB));}catch(e){}cb(true);return;}}catch(e){}}
-    cb(false);
-  }).catch(function(){cb(false);});
+const MAX_INTERVAL = 60;
+const SHEDS = [];
+for (let i = 1; i <= 53; i++) { if (i !== 29) SHEDS.push(i); }
+
+function fmt(n, d = 2) {
+  if (!isFinite(n)) return '—';
+  return Number(n).toFixed(d);
 }
-function cloudSave(){
-  if(!GH_TOKEN)return;
-  var data=JSON.stringify(DB);
-  var b={files:{}};b.files[GIST_FILE]={content:data};
-  fetch('https://api.github.com/gists/'+GIST_ID,{method:'PATCH',headers:ghH,body:JSON.stringify(b)}).catch(function(){});
-}
-if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().then(function(g){console.log(g?'已获得持久化存储权限':'未获得，数据仍可能被清理');});}
-var DB={};
-try{DB=JSON.parse(localStorage.getItem(DBKEY))||{};}catch(e){DB={};}
-function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
-var curDate=todayStr();
-var rows=null;
-var toastTimer=null;
-var clickMap={};
-function isLockedDate(){return curDate!==todayStr();}
-function showLocked(){var t=document.getElementById('toast');t.textContent='🔒 超24小时，已锁定只读';t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},1400);}
-function isDouble(key){var now=Date.now();if(clickMap[key]&&now-clickMap[key]<420){clickMap[key]=0;return true;}clickMap[key]=now;return false;}
-function showSaved(){var t=document.getElementById('toast');t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},1100);}
-function showMsg(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},1600);}
-function initRows(){var a=[];for(var i=1;i<=53;i++)a.push({id:i,m:'',e:'',mD:0,eD:0});return a;}
-function compact(rs){return rs.filter(function(r){return r.m||r.e||r.mD>0||r.eD>0;}).map(function(r){return [r.id,r.m||'',r.e||'',r.mD||0,r.eD||0];});}
-function expand(arr){var map={};arr.forEach(function(a){map[a[0]]={id:a[0],m:a[1]||'',e:a[2]||'',mD:a[3]||0,eD:a[4]||0};});var res=[];for(var i=1;i<=53;i++)res.push(map[i]||{id:i,m:'',e:'',mD:0,eD:0});return res;}
-function writeHash(){try{var h=encodeURIComponent(JSON.stringify({d:curDate,r:compact(rows)}));history.replaceState(null,'','#'+h);}catch(e){}}
-function save(){DB[curDate]=rows;try{localStorage.setItem(DBKEY,JSON.stringify(DB));}catch(e){}showSaved();cloudSave();}
-function loadDate(d){curDate=d;rows=DB[curDate]||initRows();rows.forEach(function(r){if(r.mD===undefined)r.mD=0;if(r.eD===undefined)r.eD=0;});}
-function switchDate(d){save();loadDate(d);render();}
-function optsCell(r,t){
-  var td=document.createElement('td');
-  td.className='oc'+(t==='e'?' e':'');
-  td.setAttribute('data-l', t==='m'?'早':'晚');
-  var wrap=document.createElement('div');wrap.className='opts';
-  var baseC=(t==='m')?'#1a6fe8':'#e8890c';
-  var lightC=(t==='m')?'#dce9ff':'#ffe9cc';
-  OPTS.forEach(function(o){
-    var b=document.createElement('button');
-    b.className='opt';b.textContent=o.s;
-    if(r[t]===o.k){b.style.background=baseC;b.style.color='#fff';b.style.borderColor=baseC;}
-    else{b.style.color=baseC;b.style.borderColor=lightC;}
-    b.onclick=function(){ if(isLockedDate()){showLocked();return;} if(isDouble('o'+r.id+t+o.k)){ r[t]=(r[t]===o.k?'':o.k); save(); render(); } else { b.classList.add('pending'); setTimeout(function(){b.classList.remove('pending');},420); } };
-    wrap.appendChild(b);
+
+function buildTable() {
+  const tbody = document.getElementById('tbody');
+  let html = '';
+  SHEDS.forEach(id => {
+    html += `<tr data-row="${id}">
+      <td class="shed">${id}</td>
+      <td class="rec muted">—</td>
+      <td><input class="jin" type="number" inputmode="decimal" min="0" step="0.1"
+        oninput="onJinInput(this, event)"
+        onfocus="onJinFocus(this)"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();focusNextJin(this);}"></td>
+    </tr>`;
   });
-  td.appendChild(wrap);
-  return td;
+  tbody.innerHTML = html;
 }
-function dropCell(r,t){
-  var td=document.createElement('td');
-  var dk=t+'D';
-  var dr=document.createElement('div');dr.className='droprow';
-  var minus=document.createElement('button');minus.className='dbtn';minus.textContent='−';
-  var val=document.createElement('span');val.className='dval';val.textContent=String(r[dk]||0);
-  var plus=document.createElement('button');plus.className='dbtn';plus.textContent='+';
-  function upd(){ val.textContent=String(r[dk]||0); if(r[dk]>0){dr.classList.add('on');}else{dr.classList.remove('on');} }
-  minus.onclick=function(){ if(isLockedDate()){showLocked();return;} if(isDouble('dm'+r.id+t)){ if(r[dk]>0){r[dk]--;save();upd();} } else { minus.classList.add('pending'); setTimeout(function(){minus.classList.remove('pending');},420); } };
-  plus.onclick=function(){ if(isLockedDate()){showLocked();return;} if(isDouble('dp'+r.id+t)){ if(r[dk]<99){r[dk]++;save();upd();} } else { plus.classList.add('pending'); setTimeout(function(){plus.classList.remove('pending');},420); } };
-  dr.appendChild(minus);dr.appendChild(val);dr.appendChild(plus);
-  upd();
-  td.appendChild(dr);
-  return td;
-}
-function render(){
-  var sub=document.querySelector('.sub');
-  if(sub)sub.innerHTML=isLockedDate()?'<b style="color:#d9482b">🔒 超过24小时，已锁定：只能查看、复制、导出，不能修改</b>':'';
-  var tb=document.getElementById('tb');tb.innerHTML='';
-  rows.forEach(function(r){
-    var tr1=document.createElement('tr');tr1.className='rowstart';
-    var td0=document.createElement('td');td0.className='pz';td0.rowSpan=2;td0.textContent=r.id+'号';tr1.appendChild(td0);
-    tr1.appendChild(optsCell(r,'m'));
-    tr1.appendChild(dropCell(r,'m'));
-    tb.appendChild(tr1);
-    var tr2=document.createElement('tr');
-    tr2.appendChild(optsCell(r,'e'));
-    tr2.appendChild(dropCell(r,'e'));
-    tb.appendChild(tr2);
-  });
-}
-function addRow(){if(isLockedDate()){showLocked();return;}var maxId=0;rows.forEach(function(r){if(r.id>maxId)maxId=r.id;});rows.push({id:maxId+1,m:'',e:'',mD:0,eD:0});save();render();}
-function clearAll(){if(isLockedDate()){showLocked();return;}if(!confirm('确定清空【'+curDate+'】的记录吗？（棚号保留）'))return;rows.forEach(function(r){r.m='';r.e='';r.mD=0;r.eD=0;});save();render();}
-function segText(label,val,drop){
-  var s=label+':';
-  if(val)s+=String(val).replace(/量/g,'');
-  if(drop>0)s+='(掉'+drop+')';
-  return s;
-}
-function dw(s){var w=0;for(var i=0;i<s.length;i++){w+=(s.charCodeAt(i)>127?2:1);}return w;}
-function padW(s,target){var w=dw(s);if(w>=target)return s;return s+' '.repeat(target-w);}
-function buildText(mode){
-  mode=mode||'all';
-  var head='【料台查询记录】'+curDate;
-  if(mode==='m')head+=' 早上';else if(mode==='e')head+=' 晚上';
-  var out=head+'\n';var any=false;
-  rows.forEach(function(r){
-    var hasE=(r.m||r.mD>0), hasL=(r.e||r.eD>0);
-    var ep=segText('早',r.m,r.mD), lp=segText('晚',r.e,r.eD);
-    var head=String(r.id).padStart(2,' ')+' ';
-    var line='';
-    if(mode==='m'){ if(hasE)line=head+ep; }
-    else if(mode==='e'){ if(hasL)line=head+lp; }
-    else{
-      var left=head+(hasE?ep:'');
-      if(hasL){var pad=24-dw(left)-dw(lp); if(!hasE)pad+=3; if(pad<1)pad=1; line=left+' '.repeat(pad)+lp;}
-      else if(hasE){line=left;}
+
+function onJinFocus(el) {
+  // 用户手动点输入框时，保持当前滚动位置，避免 iOS 自动滚动到屏幕中间导致棚号丢失
+  const scrollY = window.scrollY;
+  const scrollX = window.scrollX;
+  // 下一帧再恢复，覆盖浏览器的自动滚动
+  requestAnimationFrame(() => {
+    if (Math.abs(window.scrollY - scrollY) > 2 || Math.abs(window.scrollX - scrollX) > 2) {
+      window.scrollTo(scrollX, scrollY);
     }
-    if(line){any=true;out+=line+'\n';}
   });
-  if(!any)out+='（暂无记录）\n';
-  return out;
 }
-function copyText(){document.getElementById('modal').classList.add('show');}
-function backupAll(){
-  save();
-  var txt=JSON.stringify(DB);
-  try{navigator.clipboard.writeText(txt);}catch(e){}
-  try{
-    var blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
-    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='料台备份_'+todayStr()+'.txt';document.body.appendChild(a);a.click();document.body.removeChild(a);
-  }catch(e){}
-  var t=document.getElementById('toast');t.textContent='✓ 已备份（已复制+下载）';t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},1600);
-}
-function backupLink(){
-  save();
-  var mini={};for(var d in DB){var c=compact(DB[d]);if(c.length)mini[d]=c;}
-  var url=location.origin+location.pathname+'#m'+encodeURIComponent(JSON.stringify(mini));
-  function done(){var t=document.getElementById('toast');t.textContent='✓ 已复制备份链接，发微信存好';t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},2200);}
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done).catch(function(){prompt('长按复制备份链接发微信：',url);});}else{prompt('长按复制备份链接发微信：',url);}
-}
-function openRestore(){document.getElementById('restoreTa').value='';document.getElementById('restoreModal').classList.add('show');}
-function closeRestore(){document.getElementById('restoreModal').classList.remove('show');}
-function doRestore(){
-  var txt=document.getElementById('restoreTa').value.trim();
-  if(!txt){alert('请先粘贴备份内容');return;}
-  try{
-    var o=JSON.parse(txt);
-    if(typeof o!=='object')throw 0;
-    for(var k in o){DB[k]=o[k];}
-    localStorage.setItem(DBKEY,JSON.stringify(DB));
-    closeRestore();loadDate(curDate);render();
-    alert('恢复成功！共'+Object.keys(o).length+'天记录');
-  }catch(e){alert('内容格式不对，请检查是否完整复制了备份文字');}
-}
-function closeModal(){document.getElementById('modal').classList.remove('show');}
-function doCopy(mode){closeModal();var txt=buildText(mode);
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){showMsg('✓ 复制成功，去微信粘贴');}).catch(function(){fallbackCopy(txt);});}else{fallbackCopy(txt);}}
-function fallbackCopy(txt){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');showMsg('✓ 复制成功，去微信粘贴');}catch(e){prompt('请长按全选复制：',txt);}document.body.removeChild(ta);}
-function exportCSV(){
-  var lines=['日期,'+curDate,'棚号,早,早掉苗数,晚,晚掉苗数'];
-  rows.forEach(function(r){lines.push(r.id+','+(r.m||'')+','+(r.mD>0?r.mD:'')+','+(r.e||'')+','+(r.eD>0?r.eD:'')+'');});
-  var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
-  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='料台查询记录_'+curDate+'.csv';
-  document.body.appendChild(a);a.click();document.body.removeChild(a);
-  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
-}
-(function init(){
-  var restored=false;
-  if(location.hash&&location.hash.length>1){
-    try{
-      var raw=decodeURIComponent(location.hash.slice(1));
-      if(raw.charAt(0)==='m'){
-        var mini=JSON.parse(raw.slice(1));DB={};for(var dd in mini){DB[dd]=expand(mini[dd]);}
-        curDate=(DB[todayStr()]?todayStr():Object.keys(DB)[0])||todayStr();rows=DB[curDate]||initRows();
-        try{localStorage.setItem(DBKEY,JSON.stringify(DB));}catch(e){} restored=true;
-      }else{
-        var o=JSON.parse(raw);
-        if(o&&o.d&&o.r){ curDate=o.d; rows=expand(o.r); DB[curDate]=rows; try{localStorage.setItem(DBKEY,JSON.stringify(DB));}catch(e){} restored=true; }
-        else if(o&&typeof o==='object'){ DB=o; curDate=(o[todayStr()]?todayStr():Object.keys(o)[0])||todayStr(); rows=DB[curDate]||initRows(); try{localStorage.setItem(DBKEY,JSON.stringify(DB));}catch(e){} restored=true; }
-      }
-    }catch(e){}
+
+function focusNextJin(el) {
+  const inputs = Array.from(document.querySelectorAll('.jin'));
+  const i = inputs.indexOf(el);
+  if (i >= 0 && i < inputs.length - 1) {
+    const next = inputs[i + 1];
+    // 关键：阻止浏览器自动滚动
+    try { next.focus({ preventScroll: true }); } catch (e) { next.focus(); }
+    next.select();
+    // 手动把当前行滚到视口中部，让棚号始终可见
+    const tr = next.closest('tr');
+    if (tr) {
+      setTimeout(() => {
+        const rect = tr.getBoundingClientRect();
+        const viewH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+        if (rect.top < 20 || rect.bottom > viewH - 20) {
+          const targetY = window.scrollY + rect.top - viewH * 0.35;
+          window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
+        }
+      }, 120);
+    }
   }
-  if(!restored){ loadDate(curDate); }
-  document.getElementById('dateSel').value=curDate;
-  document.getElementById('dateSel').addEventListener('change',function(){switchDate(this.value||todayStr());});
-  render();
-  cloudLoad(function(ok){if(ok){if(!DB[curDate]){curDate=(DB[todayStr()]?todayStr():(Object.keys(DB)[0]||todayStr()));}loadDate(curDate);document.getElementById('dateSel').value=curDate;render();}});
+}
+
+function onJinInput(el, e) {
+  calcRow(el);
+  updateTotal();
+  const v = el.value;
+  const isInsert = e && e.inputType && e.inputType.indexOf('insert') === 0;
+  if (isInsert && /^\d+\.\d$/.test(v)) {
+    focusNextJin(el);
+  }
+}
+
+function onTotalChange() {
+  const sel = document.getElementById('totalSel');
+  document.getElementById('customTotalBox').style.display =
+    sel.value === 'custom' ? 'flex' : 'none';
+  calcAll();
+}
+
+function onModeChange() {
+  const sel = document.getElementById('modeSel');
+  const isCustom = sel.value === 'custom';
+  document.getElementById('customWorkSegBox').style.display = isCustom ? 'flex' : 'none';
+  document.getElementById('customRestBox').style.display = isCustom ? 'flex' : 'none';
+  calcAll();
+}
+
+function getSpeed() { return parseFloat(document.getElementById('speedSel').value) || 43; }
+
+function getTotalMin() {
+  const sel = document.getElementById('totalSel');
+  if (sel.value === 'custom') {
+    const v = parseFloat(document.getElementById('customTotal').value);
+    return (isFinite(v) && v > 0) ? v : 60;
+  }
+  return parseFloat(sel.value) || 60;
+}
+
+function getMode() {
+  const sel = document.getElementById('modeSel');
+  if (sel.value === '10-10') return { workSeg: 10, restSeg: 10 };
+  if (sel.value === 'custom') {
+    const w = parseFloat(document.getElementById('customWorkSeg').value);
+    const r = parseFloat(document.getElementById('customRest').value);
+    return {
+      workSeg: (isFinite(w) && w > 0) ? w : 10,
+      restSeg: (isFinite(r) && r >= 0) ? r : 10
+    };
+  }
+  return { workSeg: 0, restSeg: 0 };
+}
+
+function getPourTime() {
+  const v = parseFloat(document.getElementById('pourTime').value);
+  return (isFinite(v) && v > 0) ? v : 1;
+}
+
+function splitTimeline(totalMin, workSeg, restSeg) {
+  if (workSeg <= 0) return { workMin: totalMin, restMin: 0, segCount: 1, restCount: 0 };
+  let remaining = totalMin, workMin = 0, restMin = 0, segCount = 0, restCount = 0;
+  while (remaining > 1e-9) {
+    const w = Math.min(workSeg, remaining);
+    workMin += w; remaining -= w; segCount++;
+    if (remaining > 1e-9) {
+      const r = Math.min(restSeg, remaining);
+      restMin += r; remaining -= r; restCount++;
+    }
+  }
+  return { workMin, restMin, segCount, restCount };
+}
+
+function enforceModeLimit() {
+  const totalMin = getTotalMin();
+  const sel = document.getElementById('modeSel');
+  const segBox = document.getElementById('customWorkSegBox');
+  const restBox = document.getElementById('customRestBox');
+  let msg = '';
+  if (sel.value === '10-10' && totalMin < 10) {
+    sel.value = 'continuous';
+    segBox.style.display = 'none';
+    restBox.style.display = 'none';
+    msg = '总时长小于10分钟，已切换为连续工作。';
+  } else if (sel.value === 'custom') {
+    const wInput = document.getElementById('customWorkSeg');
+    wInput.max = totalMin;
+    const w = parseFloat(wInput.value);
+    if (isFinite(w) && w > totalMin) {
+      wInput.value = totalMin;
+      msg = `每段工作时间不能超过总时长，已调整为 ${totalMin} 分钟。`;
+    }
+  }
+  return msg;
+}
+
+function calcRow(el) {
+  const tr = el.closest('tr');
+  const jin = parseFloat(tr.querySelector('.jin').value);
+  const totalMin = getTotalMin();
+  const mode = getMode();
+  const timeline = splitTimeline(totalMin, mode.workSeg, mode.restSeg);
+  const workSec = timeline.workMin * 60;
+
+  const speed = getSpeed();
+  const pourTime = getPourTime();
+  const lastWait = document.getElementById('lastWait').checked;
+  const recTd = tr.querySelector('.rec');
+
+  recTd.title = '';
+
+  if (!isFinite(jin) || jin <= 0) {
+    recTd.textContent = '—';
+    recTd.className = 'rec muted';
+    return { over: false };
+  }
+
+  const totalG = jin * 500;
+  const perPour = speed * pourTime;
+  const times = Math.ceil(totalG / perPour);
+  const totalPour = times * pourTime;
+  const waits = lastWait ? times : Math.max(times - 1, 0);
+
+  if (totalPour > workSec + 1e-9) {
+    recTd.textContent = '无法';
+    recTd.className = 'rec bad';
+    return { over: false };
+  }
+
+  if (waits === 0) {
+    recTd.textContent = '无需';
+    recTd.className = 'rec';
+    return { over: false };
+  }
+
+  const maxInterval = (workSec - totalPour) / waits;
+  let rec = Math.floor(maxInterval + 1e-9);
+  if (rec < 0) rec = 0;
+
+  if (rec > MAX_INTERVAL) {
+    recTd.textContent = '>60';
+    recTd.className = 'rec over';
+    recTd.title = '间隔超过60秒，请调大顶部“投料时长”后重新计算。';
+    return { over: true };
+  }
+
+  recTd.textContent = String(rec);
+  recTd.className = 'rec';
+  return { over: false };
+}
+
+function calcSummary(warnMsg, overCount) {
+  const speed = getSpeed();
+  const pourTime = getPourTime();
+  const totalMin = getTotalMin();
+  const mode = getMode();
+  const timeline = splitTimeline(totalMin, mode.workSeg, mode.restSeg);
+  const perPour = speed * pourTime;
+
+  let patternText = '连续';
+  if (mode.workSeg > 0) {
+    patternText = `工作${fmt(mode.workSeg, 0)}/停${fmt(mode.restSeg, 0)}`;
+  }
+
+  let html =
+    `${speed}g/秒 · 投料${fmt(pourTime, 1)}秒 · 每次约${fmt(perPour, 1)}g · ` +
+    `总${fmt(totalMin, 0)}分钟 · ${patternText} · 工作段${fmt(timeline.workMin, 0)}分钟`;
+
+  if (warnMsg) html += `<div class="warn">⚠ ${warnMsg}</div>`;
+  if (overCount > 0) {
+    html += `<div class="warn">⚠ 有 ${overCount} 个棚超过60秒，请调大“投料时长”。</div>`;
+  }
+
+  document.getElementById('summary').innerHTML = html;
+}
+
+function updateTotal() {
+  let sum = 0;
+  document.querySelectorAll('.jin').forEach(inp => {
+    const v = parseFloat(inp.value);
+    if (isFinite(v) && v > 0) sum += v;
+  });
+  document.getElementById('totalJin').textContent = fmt(sum, 1);
+}
+
+function calcAll() {
+  const warnMsg = enforceModeLimit();
+  let overCount = 0;
+  document.querySelectorAll('#tbody tr').forEach(tr => {
+    const r = calcRow(tr.querySelector('.jin'));
+    if (r && r.over) overCount++;
+  });
+  calcSummary(warnMsg, overCount);
+  updateTotal();
+}
+
+function clearJin() {
+  document.querySelectorAll('.jin').forEach(input => input.value = '');
+  calcAll();
+}
+
+/* ===== 复制发微信 ===== */
+function buildText() {
+  const date = document.getElementById('dateInput').value || '';
+  const speed = getSpeed();
+  const pourTime = getPourTime();
+  const totalMin = getTotalMin();
+  const mode = getMode();
+  const timeline = splitTimeline(totalMin, mode.workSeg, mode.restSeg);
+  const perPour = speed * pourTime;
+
+  let pattern = '连续';
+  if (mode.workSeg > 0) pattern = `工作${fmt(mode.workSeg, 0)}/停${fmt(mode.restSeg, 0)}`;
+
+  const lines = [];
+  lines.push(`${date || '日期未填'}  ${speed}g/秒  ${fmt(pourTime, 1)}秒/次  每次约${fmt(perPour, 1)}g  总${fmt(totalMin, 0)}分钟  ${pattern}  工作段${fmt(timeline.workMin, 0)}分钟`);
+  lines.push('');
+
+  let sum = 0;
+  document.querySelectorAll('#tbody tr').forEach(tr => {
+    const id = tr.dataset.row;
+    const jin = parseFloat(tr.querySelector('.jin').value);
+    const rec = tr.querySelector('.rec').textContent;
+    if (isFinite(jin) && jin > 0) {
+      sum += jin;
+      lines.push(`${id}   ${rec}   ${jin}`);
+    }
+  });
+
+  lines.push('');
+  lines.push(`合计   ${fmt(sum, 1)}`);
+  return lines.join('\n');
+}
+
+function copyResult() {
+  const text = buildText();
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text)
+      .then(() => toast('已复制，去微信粘贴'))
+      .catch(() => openCopyBox(text));
+  } else {
+    openCopyBox(text);
+  }
+}
+
+function openCopyBox(text) {
+  const box = document.getElementById('copyBox');
+  const ta = document.getElementById('copyText');
+  ta.value = text;
+  box.classList.add('show');
+  setTimeout(() => { ta.focus(); ta.select(); }, 50);
+}
+
+function hideCopyBox() { document.getElementById('copyBox').classList.remove('show'); }
+
+function copyFromBox() {
+  const ta = document.getElementById('copyText');
+  ta.select();
+  try {
+    if (document.execCommand('copy')) toast('已复制');
+    else toast('请长按文本手动复制');
+  } catch (e) {
+    toast('请长按文本手动复制');
+  }
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+/* 禁止双击缩放 */
+let lastTouchEnd = 0;
+document.addEventListener('touchend', function(e) {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 300) {
+    e.preventDefault();
+  }
+  lastTouchEnd = now;
+}, { passive: false });
+
+(function initDate() {
+  const el = document.getElementById('dateInput');
+  if (!el.value) {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    el.value = `${y}-${m}-${dd}`;
+  }
 })();
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+
+buildTable();
+calcAll();
 </script>
 </body>
 </html>
