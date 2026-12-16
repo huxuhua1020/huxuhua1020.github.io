@@ -110,7 +110,6 @@
   .shed-num { font-size: 23px; font-weight: 900; line-height: 1.05; }
   .shed-hao { font-size: 16px; font-weight: 800; line-height: 1.1; }
 
-  /* 分隔行：左白右蓝，保证完全对齐一条线 */
   tr.sep-row td {
     padding: 0 !important;
     height: 3px !important;
@@ -213,7 +212,6 @@
   }
   .cloud-tips { font-size: 13px; color: #64748b; line-height: 1.6; }
 
-  /* 对比面板 */
   .compare-inner {
     max-height: 85vh;
     display: flex;
@@ -631,7 +629,7 @@ function clearDay() {
   toast('已清空当天记录');
 }
 
-/* ===== 微信对齐：用全角空格，并预留早上掉苗位置 ===== */
+/* ===== 微信对齐：全角空格 + 预留早上掉苗位置 ===== */
 function isCJK(ch) {
   return /[\u4e00-\u9fa5\u3000-\u303f\uff00-\uffef]/.test(ch);
 }
@@ -664,11 +662,11 @@ function formatPart(label, data) {
 }
 
 function buildText() {
-  const lines = [`【料台查询记录】${currentDate}`];
+  const lines = [`【料台记录】${currentDate}`];
+  const ID_SLOT_EM = 2.8;
   const EARLY_SLOT_EM = 6.2;
 
-  let deadTotal = 0, deadMorning = 0, deadEvening = 0;
-  const deadDetail = [];
+  let deadShedCount = 0;
   let uneatenTotal = 0, uneatenMorning = 0, uneatenEvening = 0;
   const feedCount = { 微: 0, 少: 0, 中: 0, 大: 0 };
   let recordedSheds = 0;
@@ -676,37 +674,32 @@ function buildText() {
   SHEDS.forEach(id => {
     const m = state[id].morning;
     const e = state[id].evening;
+
     const mStr = formatPart('早', m);
     const eStr = formatPart('晚', e);
     if (!mStr && !eStr) return;
 
     recordedSheds++;
-    const idStr = String(id).padStart(2, ' ');
+    const idStr = padToEm(id + '号', ID_SLOT_EM);
 
     if (mStr && eStr) {
-      lines.push(`${idStr} ${padToEm(mStr, EARLY_SLOT_EM)}${eStr}`);
+      lines.push(`${idStr}${padToEm(mStr, EARLY_SLOT_EM)}${eStr}`);
     } else if (mStr) {
-      lines.push(`${idStr} ${mStr}`);
+      lines.push(`${idStr}${mStr}`);
     } else {
-      lines.push(`${idStr} ${padToEm('', EARLY_SLOT_EM)}${eStr}`);
+      lines.push(`${idStr}${padToEm('', EARLY_SLOT_EM)}${eStr}`);
     }
 
-    if (m.dead > 0) {
-      deadMorning += m.dead;
-      deadTotal += m.dead;
-      deadDetail.push(`${id}号早${m.dead}`);
-    }
-    if (e.dead > 0) {
-      deadEvening += e.dead;
-      deadTotal += e.dead;
-      deadDetail.push(`${id}号晚${e.dead}`);
-    }
+    if (m.dead > 0 || e.dead > 0) deadShedCount++;
+
     if (m.feed) {
-      uneatenMorning++; uneatenTotal++;
+      uneatenMorning++;
+      uneatenTotal++;
       feedCount[m.feed] = (feedCount[m.feed] || 0) + 1;
     }
     if (e.feed) {
-      uneatenEvening++; uneatenTotal++;
+      uneatenEvening++;
+      uneatenTotal++;
       feedCount[e.feed] = (feedCount[e.feed] || 0) + 1;
     }
   });
@@ -718,18 +711,15 @@ function buildText() {
 
   lines.push('');
   lines.push('【统计】');
-  if (deadTotal > 0) {
-    lines.push(`掉苗合计：${deadTotal}（早${deadMorning} / 晚${deadEvening}）`);
-    lines.push(`掉苗明细：${deadDetail.join('、')}`);
-  } else {
-    lines.push('掉苗合计：0');
-  }
+  lines.push(`掉苗棚数：${deadShedCount}个`);
+
   if (uneatenTotal > 0) {
-    lines.push(`没吃完合计：${uneatenTotal}棚次（早${uneatenMorning} / 晚${uneatenEvening}）`);
-    lines.push(`没吃完分类：微${feedCount.微} 少${feedCount.少} 中${feedCount.中} 大${feedCount.大}`);
+    lines.push(`剩料合计：${uneatenTotal}棚次（早${uneatenMorning} / 晚${uneatenEvening}）`);
+    lines.push(`剩料分类：微${feedCount.微} 少${feedCount.少} 中${feedCount.中} 大${feedCount.大}`);
   } else {
-    lines.push('没吃完合计：0');
+    lines.push('剩料合计：0');
   }
+
   return lines.join('\n');
 }
 
@@ -832,7 +822,6 @@ function renderCompare(prevDate) {
 
   const lines = [];
   const htmlParts = [];
-
   let changedSheds = 0;
 
   SHEDS.forEach(id => {
@@ -881,8 +870,8 @@ function renderCompare(prevDate) {
   summary.innerHTML =
     `掉苗：昨天 <b>${prevStats.deadTotal}</b> → 今天 <b>${currStats.deadTotal}</b>（${deadSign}）<br>` +
     `掉苗早晚：昨 早${prevStats.deadM}/晚${prevStats.deadE} → 今 早${currStats.deadM}/晚${currStats.deadE}<br>` +
-    `没吃完：昨天 <b>${prevStats.uneatenTotal}</b> → 今天 <b>${currStats.uneatenTotal}</b>（${uneatenSign}）<br>` +
-    `料台分类：昨 微${prevStats.feedCount.微}/少${prevStats.feedCount.少}/中${prevStats.feedCount.中}/大${prevStats.feedCount.大} → ` +
+    `剩料：昨天 <b>${prevStats.uneatenTotal}</b> → 今天 <b>${currStats.uneatenTotal}</b>（${uneatenSign}）<br>` +
+    `剩料分类：昨 微${prevStats.feedCount.微}/少${prevStats.feedCount.少}/中${prevStats.feedCount.中}/大${prevStats.feedCount.大} → ` +
     `今 微${currStats.feedCount.微}/少${currStats.feedCount.少}/中${currStats.feedCount.中}/大${currStats.feedCount.大}<br>` +
     `有变化棚数：<b>${changedSheds}</b> 个`;
 
@@ -893,8 +882,8 @@ function renderCompare(prevDate) {
     '【统计对比】',
     `掉苗：昨${prevStats.deadTotal} → 今${currStats.deadTotal}（${deadSign}）`,
     `掉苗早晚：昨 早${prevStats.deadM}/晚${prevStats.deadE} → 今 早${currStats.deadM}/晚${currStats.deadE}`,
-    `没吃完：昨${prevStats.uneatenTotal} → 今${currStats.uneatenTotal}（${uneatenSign}）`,
-    `料台分类：昨 微${prevStats.feedCount.微} 少${prevStats.feedCount.少} 中${prevStats.feedCount.中} 大${prevStats.feedCount.大}`,
+    `剩料：昨${prevStats.uneatenTotal} → 今${currStats.uneatenTotal}（${uneatenSign}）`,
+    `剩料分类：昨 微${prevStats.feedCount.微} 少${prevStats.feedCount.少} 中${prevStats.feedCount.中} 大${prevStats.feedCount.大}`,
     `　　　　　今 微${currStats.feedCount.微} 少${currStats.feedCount.少} 中${currStats.feedCount.中} 大${currStats.feedCount.大}`,
     `有变化棚数：${changedSheds}`
   ];
