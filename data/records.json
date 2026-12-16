@@ -1,11 +1,11 @@
 {
   "2026-12-16": {
-    "updatedAt": 1797396798383,
+    "updatedAt": 1797396804448,
     "data": {
       "1": {
         "morning": {
           "feed": "微",
-          "dead": 1
+          "dead": 0
         },
         "evening": {
           "feed": "",
