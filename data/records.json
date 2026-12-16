@@ -1,6 +1,6 @@
 {
   "2026-12-16": {
-    "updatedAt": 1797396878028,
+    "updatedAt": 1797396887771,
     "data": {
       "1": {
         "morning": {
@@ -445,7 +445,7 @@
       "46": {
         "morning": {
           "feed": "",
-          "dead": 0
+          "dead": 1
         },
         "evening": {
           "feed": "",
