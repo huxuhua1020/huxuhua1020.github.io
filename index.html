@@ -54,7 +54,6 @@
   }
   button.gray { background: #e2e8f0; color: #475569; }
   button.cloud { background: #0284c7; color: #fff; }
-  button.copy { background: #16a34a; color: #fff; }
 
   .cloud-tip {
     display: none;
@@ -742,35 +741,32 @@ function goToday() {
   loadState(today);
 }
 
-/* ===== 复制发微信 ===== */
+/* ===== 复制发微信：去掉档位，短格式不折行 ===== */
 function buildText() {
   const date = document.getElementById('dateInput').value || '';
+  const shortDate = date.length >= 10 ? `${Number(date.slice(5,7))}月${Number(date.slice(8,10))}号` : (date || '未填');
   const pourTime = getPourTime();
   const totalMin = getTotalMin();
   const mode = getMode();
-  const timeline = splitTimeline(totalMin, mode.workSeg, mode.restSeg);
 
   let pattern = '连续';
-  if (mode.workSeg > 0) pattern = `工作${fmt(mode.workSeg,0)}/停${fmt(mode.restSeg,0)}`;
+  if (mode.workSeg > 0) pattern = `工作${fmt(mode.workSeg,0)}停${fmt(mode.restSeg,0)}`;
 
   const lines = [];
-  lines.push(`${date || '日期未填'}  投料${fmt(pourTime,1)}秒  总${fmt(totalMin,0)}分钟  ${pattern}  工作段${fmt(timeline.workMin,0)}分钟`);
-  lines.push('');
+  lines.push(`${shortDate} 投${fmt(pourTime,1)}秒 总${fmt(totalMin,0)}分 ${pattern}`);
 
   let sum = 0;
   document.querySelectorAll('#tbody tr').forEach(tr => {
     const id = tr.dataset.row;
-    const speed = getRowSpeed(tr);
     const jin = parseFloat(tr.querySelector('.jin').value);
     const rec = tr.querySelector('.rec').textContent;
     if (isFinite(jin) && jin > 0) {
       sum += jin;
-      lines.push(`${id}号棚  ${speed}g  ${rec}秒  ${jin}斤`);
+      lines.push(`${id}号 ${rec}秒 ${jin}斤`);
     }
   });
 
-  lines.push('');
-  lines.push(`合计  ${fmt(sum,1)}斤`);
+  lines.push(`合计 ${fmt(sum,1)}斤`);
   return lines.join('\n');
 }
 
@@ -1006,7 +1002,6 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
-/* ===== 初始化 ===== */
 function init() {
   const dateInput = document.getElementById('dateInput');
   const today = getTodayStr();
