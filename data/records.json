@@ -1575,7 +1575,7 @@
     }
   },
   "2026-12-19": {
-    "updatedAt": 1797639781065,
+    "updatedAt": 1797640016774,
     "data": {
       "1": {
         "morning": {
@@ -1650,7 +1650,7 @@
       "8": {
         "morning": {
           "feed": "",
-          "dead": 0
+          "dead": 1
         },
         "evening": {
           "feed": "",
@@ -1689,7 +1689,7 @@
       },
       "12": {
         "morning": {
-          "feed": "",
+          "feed": "微",
           "dead": 0
         },
         "evening": {
