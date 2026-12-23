@@ -3675,7 +3675,7 @@
     }
   },
   "2026-12-23": {
-    "updatedAt": 1797982607592,
+    "updatedAt": 1797984927159,
     "data": {
       "1": {
         "morning": {
@@ -3760,7 +3760,7 @@
       "9": {
         "morning": {
           "feed": "",
-          "dead": 0
+          "dead": 6
         },
         "evening": {
           "feed": "",
@@ -4040,7 +4040,7 @@
       "38": {
         "morning": {
           "feed": "",
-          "dead": 0
+          "dead": 1
         },
         "evening": {
           "feed": "",
@@ -4060,7 +4060,7 @@
       "40": {
         "morning": {
           "feed": "",
-          "dead": 0
+          "dead": 1
         },
         "evening": {
           "feed": "",
@@ -4070,7 +4070,7 @@
       "41": {
         "morning": {
           "feed": "",
-          "dead": 0
+          "dead": 1
         },
         "evening": {
           "feed": "",
@@ -4110,7 +4110,7 @@
       "45": {
         "morning": {
           "feed": "",
-          "dead": 0
+          "dead": 1
         },
         "evening": {
           "feed": "",
