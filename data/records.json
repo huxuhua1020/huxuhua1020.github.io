@@ -5250,7 +5250,7 @@
     }
   },
   "2026-12-26": {
-    "updatedAt": 1798295887004,
+    "updatedAt": 1798295888420,
     "data": {
       "1": {
         "morning": {
@@ -5385,11 +5385,11 @@
       "10": {
         "morning": {
           "feed": "微",
-          "dead": 0
+          "dead": 1
         },
         "evening": {
           "feed": "微",
-          "dead": 0
+          "dead": 1
         },
         "note": {
           "tags": [
