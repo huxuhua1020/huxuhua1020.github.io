@@ -250,14 +250,14 @@ function buildTableImageDataUrl(){
   });
   if(rows.length===0)return null;
 
-  const W=760,pad=16,innerW=W-pad*2; // 728
-  const cols=[110,154,154,310]; // 728
+  const W=760,pad=16,innerW=W-pad*2;
+  const cols=[110,154,154,310];
   const fontTitle='bold 32px "Microsoft YaHei","PingFang SC",sans-serif';
   const fontHead='bold 24px "Microsoft YaHei","PingFang SC",sans-serif';
   const fontShed='bold 26px "Microsoft YaHei","PingFang SC",sans-serif';
   const fontCell='bold 26px "Microsoft YaHei","PingFang SC",sans-serif';
   const fontNote='600 22px "Microsoft YaHei","PingFang SC",sans-serif';
-  const fontStat='bold 23px "Microsoft YaHei","PingFang SC",sans-serif';
+  const fontStat='bold 22px "Microsoft YaHei","PingFang SC",sans-serif';
 
   const measCanvas=document.createElement('canvas');
   const mctx=measCanvas.getContext('2d');
@@ -269,14 +269,16 @@ function buildTableImageDataUrl(){
     return {...r,noteLines:lines,lineH,rowH:h};
   });
 
-  const titleH=68, headH=54;
+  const titleH=64, headH=54, gap=12;
   const tableH=headH+prepared.reduce((s,r)=>s+r.rowH,0);
+
   const statsLines=[`掉苗棚数：${deadShedCount}个`, `剩料合计：${uneatenTotal>0?`${uneatenTotal}个棚（早${uneatenMorning}/晚${uneatenEvening}）`:'0'}`];
   const fcText=feedCountText(feedCount);
   if(fcText)statsLines.push(`剩料分类：${fcText}`);
-  const statLineH=36,statsPad=12;
+  const statLineH=34,statsPad=10;
   const statsH=statsPad*2+statsLines.length*statLineH;
-  const totalH=pad+titleH+tableH+16+statsH+pad;
+
+  const totalH=pad+titleH+statsH+gap+tableH+pad;
 
   const dpr=Math.min(window.devicePixelRatio||2,3);
   const canvas=document.createElement('canvas');
@@ -285,38 +287,45 @@ function buildTableImageDataUrl(){
   ctx.scale(dpr,dpr);
 
   ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,totalH);
+
+  // 标题
   ctx.fillStyle='#17305b';ctx.font=fontTitle;ctx.textAlign='left';ctx.textBaseline='middle';
   ctx.fillText(`【料台记录】${getDateLabel()}`,pad,pad+titleH/2);
 
   let y=pad+titleH;
-  const headCols=['棚号','早','晚','备注'];
 
-  // 顶部栏
-  ctx.fillStyle='#17305b';
-  ctx.fillRect(pad,y,innerW,headH);
+  // 合计/统计放上面（标题下、表格上）
+  ctx.fillStyle='#f8fafc';ctx.fillRect(pad,y,innerW,statsH);
+  ctx.strokeStyle='#94a3b8';ctx.lineWidth=1.5;ctx.strokeRect(pad,y,innerW,statsH);
+  ctx.fillStyle='#334155';ctx.font=fontStat;ctx.textAlign='left';ctx.textBaseline='middle';
+  statsLines.forEach((s,i)=>{
+    ctx.fillText(s,pad+16,y+statsPad+statLineH/2+i*statLineH);
+  });
+
+  y+=statsH+gap;
+  const tableTopY=y;
+
+  // 表头
+  const headCols=['棚号','早','晚','备注'];
+  ctx.fillStyle='#17305b';ctx.fillRect(pad,y,innerW,headH);
   ctx.fillStyle='#ffffff';ctx.font=fontHead;ctx.textAlign='center';ctx.textBaseline='middle';
   let hx=pad;
   for(let i=0;i<4;i++){
     ctx.fillText(headCols[i],hx+cols[i]/2,y+headH/2);
     hx+=cols[i];
   }
-
   // 顶部栏竖向分隔线
-  ctx.strokeStyle='rgba(255,255,255,.55)';
-  ctx.lineWidth=2;
+  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;
   let sepX=pad;
   for(let i=0;i<3;i++){
     sepX+=cols[i];
-    ctx.beginPath();
-    ctx.moveTo(sepX,y);
-    ctx.lineTo(sepX,y+headH);
-    ctx.stroke();
+    ctx.beginPath();ctx.moveTo(sepX,y);ctx.lineTo(sepX,y+headH);ctx.stroke();
   }
-  // 顶部栏底部白线
   ctx.beginPath();ctx.moveTo(pad,y+headH);ctx.lineTo(W-pad,y+headH);ctx.stroke();
 
   y+=headH;
 
+  // 数据行
   prepared.forEach((r,idx)=>{
     const rh=r.rowH;
     if(idx%2===1){ctx.fillStyle='#f8fafc';ctx.fillRect(pad,y,innerW,rh)}
@@ -344,18 +353,9 @@ function buildTableImageDataUrl(){
     y+=rh;
   });
 
-  // 外框
+  // 表格外框
   ctx.strokeStyle='#94a3b8';ctx.lineWidth=2;
-  ctx.strokeRect(pad,pad+titleH,innerW,tableH);
-
-  // 统计区
-  y+=16;
-  ctx.fillStyle='#f8fafc';ctx.fillRect(pad,y,innerW,statsH);
-  ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1.5;ctx.strokeRect(pad,y,innerW,statsH);
-  ctx.fillStyle='#334155';ctx.font=fontStat;ctx.textAlign='left';ctx.textBaseline='middle';
-  statsLines.forEach((s,i)=>{
-    ctx.fillText(s,pad+16,y+statsPad+statLineH/2+i*statLineH);
-  });
+  ctx.strokeRect(pad,tableTopY,innerW,tableH);
 
   return canvas.toDataURL('image/png');
 }
