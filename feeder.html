@@ -250,31 +250,33 @@ function buildTableImageDataUrl(){
   });
   if(rows.length===0)return null;
 
-  const W=740,pad=14;
-  const cols=[94,158,158,316];
-  const fontCell='bold 20px "Microsoft YaHei","PingFang SC",sans-serif';
-  const fontShed='bold 21px "Microsoft YaHei","PingFang SC",sans-serif';
-  const fontNote='600 18px "Microsoft YaHei","PingFang SC",sans-serif';
-  const fontHead='bold 20px "Microsoft YaHei","PingFang SC",sans-serif';
-  const fontTitle='bold 26px "Microsoft YaHei","PingFang SC",sans-serif';
-  const fontStat='bold 18px "Microsoft YaHei","PingFang SC",sans-serif';
+  const W=760,pad=16,innerW=W-pad*2; // 728
+  const cols=[110,154,154,310]; // 728
+  const fontTitle='bold 32px "Microsoft YaHei","PingFang SC",sans-serif';
+  const fontHead='bold 24px "Microsoft YaHei","PingFang SC",sans-serif';
+  const fontShed='bold 26px "Microsoft YaHei","PingFang SC",sans-serif';
+  const fontCell='bold 26px "Microsoft YaHei","PingFang SC",sans-serif';
+  const fontNote='600 22px "Microsoft YaHei","PingFang SC",sans-serif';
+  const fontStat='bold 23px "Microsoft YaHei","PingFang SC",sans-serif';
 
   const measCanvas=document.createElement('canvas');
   const mctx=measCanvas.getContext('2d');
   mctx.font=fontNote;
   const prepared=rows.map(r=>{
-    const lines=wrapCanvasText(mctx,r.noteStr,cols[3]-16);
-    const h=Math.max(44,lines.length*24+14);
-    return {...r,noteLines:lines,rowH:h};
+    const lines=wrapCanvasText(mctx,r.noteStr,cols[3]-22);
+    const lineH=30;
+    const h=Math.max(58,lines.length*lineH+20);
+    return {...r,noteLines:lines,lineH,rowH:h};
   });
 
-  const titleH=56, headH=44;
+  const titleH=68, headH=54;
   const tableH=headH+prepared.reduce((s,r)=>s+r.rowH,0);
   const statsLines=[`掉苗棚数：${deadShedCount}个`, `剩料合计：${uneatenTotal>0?`${uneatenTotal}个棚（早${uneatenMorning}/晚${uneatenEvening}）`:'0'}`];
   const fcText=feedCountText(feedCount);
   if(fcText)statsLines.push(`剩料分类：${fcText}`);
-  const statsH=18+statsLines.length*28+14;
-  const totalH=pad+titleH+tableH+14+statsH+pad;
+  const statLineH=36,statsPad=12;
+  const statsH=statsPad*2+statsLines.length*statLineH;
+  const totalH=pad+titleH+tableH+16+statsH+pad;
 
   const dpr=Math.min(window.devicePixelRatio||2,3);
   const canvas=document.createElement('canvas');
@@ -288,43 +290,72 @@ function buildTableImageDataUrl(){
 
   let y=pad+titleH;
   const headCols=['棚号','早','晚','备注'];
-  let x=pad;
-  ctx.fillStyle='#17305b';ctx.fillRect(pad,y,W-pad*2,headH);
+
+  // 顶部栏
+  ctx.fillStyle='#17305b';
+  ctx.fillRect(pad,y,innerW,headH);
   ctx.fillStyle='#ffffff';ctx.font=fontHead;ctx.textAlign='center';ctx.textBaseline='middle';
-  for(let i=0;i<4;i++){ctx.fillText(headCols[i],x+cols[i]/2,y+headH/2);x+=cols[i]}
+  let hx=pad;
+  for(let i=0;i<4;i++){
+    ctx.fillText(headCols[i],hx+cols[i]/2,y+headH/2);
+    hx+=cols[i];
+  }
+
+  // 顶部栏竖向分隔线
+  ctx.strokeStyle='rgba(255,255,255,.55)';
+  ctx.lineWidth=2;
+  let sepX=pad;
+  for(let i=0;i<3;i++){
+    sepX+=cols[i];
+    ctx.beginPath();
+    ctx.moveTo(sepX,y);
+    ctx.lineTo(sepX,y+headH);
+    ctx.stroke();
+  }
+  // 顶部栏底部白线
+  ctx.beginPath();ctx.moveTo(pad,y+headH);ctx.lineTo(W-pad,y+headH);ctx.stroke();
+
   y+=headH;
 
   prepared.forEach((r,idx)=>{
     const rh=r.rowH;
-    if(idx%2===1){ctx.fillStyle='#f8fafc';ctx.fillRect(pad,y,W-pad*2,rh)}
+    if(idx%2===1){ctx.fillStyle='#f8fafc';ctx.fillRect(pad,y,innerW,rh)}
     ctx.fillStyle='#2563eb';ctx.fillRect(pad,y,cols[0],rh);
     ctx.fillStyle='#ffffff';ctx.font=fontShed;ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText(`${r.id}号`,pad+cols[0]/2,y+rh/2);
 
-    ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1;
-    let lx=pad;for(let i=0;i<=4;i++){ctx.beginPath();ctx.moveTo(lx,y);ctx.lineTo(lx,y+rh);ctx.stroke();lx+=(i<4?cols[i]:0)}
+    ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1.5;
+    let lx=pad;
+    for(let i=0;i<=4;i++){
+      ctx.beginPath();ctx.moveTo(lx,y);ctx.lineTo(lx,y+rh);ctx.stroke();
+      if(i<4)lx+=cols[i];
+    }
     ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke();
     ctx.beginPath();ctx.moveTo(pad,y+rh);ctx.lineTo(W-pad,y+rh);ctx.stroke();
 
-    ctx.font=fontCell;ctx.textAlign='center';
+    ctx.font=fontCell;ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillStyle='#1d4ed8';ctx.fillText(r.mCell||'',pad+cols[0]+cols[1]/2,y+rh/2);
     ctx.fillStyle='#c2610a';ctx.fillText(r.eCell||'',pad+cols[0]+cols[1]+cols[2]/2,y+rh/2);
 
     ctx.fillStyle='#334155';ctx.font=fontNote;ctx.textAlign='left';ctx.textBaseline='middle';
-    const nx=pad+cols[0]+cols[1]+cols[2]+10;
-    const startY=y+(rh-(r.noteLines.length-1)*24)/2;
-    r.noteLines.forEach((line,li)=>{ctx.fillText(line,nx,startY+li*24)});
+    const nx=pad+cols[0]+cols[1]+cols[2]+12;
+    const startY=y+(rh-(r.noteLines.length-1)*r.lineH)/2;
+    r.noteLines.forEach((line,li)=>{ctx.fillText(line,nx,startY+li*r.lineH)});
     y+=rh;
   });
 
-  ctx.strokeStyle='#94a3b8';ctx.lineWidth=1.5;
-  ctx.strokeRect(pad,pad+titleH,W-pad*2,tableH);
+  // 外框
+  ctx.strokeStyle='#94a3b8';ctx.lineWidth=2;
+  ctx.strokeRect(pad,pad+titleH,innerW,tableH);
 
-  y+=14;
-  ctx.fillStyle='#f8fafc';ctx.fillRect(pad,y,W-pad*2,statsH);
-  ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1;ctx.strokeRect(pad,y,W-pad*2,statsH);
+  // 统计区
+  y+=16;
+  ctx.fillStyle='#f8fafc';ctx.fillRect(pad,y,innerW,statsH);
+  ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1.5;ctx.strokeRect(pad,y,innerW,statsH);
   ctx.fillStyle='#334155';ctx.font=fontStat;ctx.textAlign='left';ctx.textBaseline='middle';
-  statsLines.forEach((s,i)=>{ctx.fillText(s,pad+12,y+24+i*28)});
+  statsLines.forEach((s,i)=>{
+    ctx.fillText(s,pad+16,y+statsPad+statLineH/2+i*statLineH);
+  });
 
   return canvas.toDataURL('image/png');
 }
@@ -338,8 +369,7 @@ function openTableImage(){
   lastTableImageUrl=URL.createObjectURL(blob);
   lastTableImageName=`料台记录_${getDateLabel()}.png`;
   document.getElementById('exportImg').src=lastTableImageUrl;
-  const openLink=document.getElementById('openImgTab');
-  openLink.href=lastTableImageUrl;
+  document.getElementById('openImgTab').href=lastTableImageUrl;
   document.getElementById('imageBox').classList.add('show');
 }
 
