@@ -15,7 +15,7 @@ input[type=date]{padding:6px 8px;border:1.5px solid #cbd5e1;border-radius:8px;fo
 .nav-btn{border:1px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:8px;height:36px;min-width:32px;padding:0 8px;font-size:17px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;user-select:none}
 .today-btn{font-size:13px;padding:0 10px}
 .spacer{flex:1}
-.btn{border:0;border-radius:8px;padding:10px 14px;font-size:15px;font-weight:800;cursor:pointer;user-select:none}
+.btn{border:0;border-radius:8px;padding:10px 14px;font-size:15px;font-weight:800;cursor:pointer;user-select:none;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .btn-copy{background:#16a34a;color:#fff;box-shadow:0 3px 8px rgba(22,163,74,.28)}
 .btn-cloud{background:#0284c7;color:#fff;box-shadow:0 3px 8px rgba(2,132,199,.28)}
 .btn-compare{background:#7c3aed;color:#fff;box-shadow:0 3px 8px rgba(124,58,237,.28)}
@@ -56,15 +56,20 @@ tr.sep-row td.sep-right{background:#2563eb}
 .step-btn{width:27%;font-size:22px}
 .count-box{flex:1;font-variant-numeric:tabular-nums}
 .step-btn.tap-first,.count-box.tap-first{background:rgba(239,68,68,.14)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:10px;font-size:15px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .18s;z-index:200;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:10px;font-size:15px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .18s;z-index:300;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
 .toast.show{opacity:.95}
 .copy-box{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
 .copy-box.show{display:flex}
 .copy-inner{background:#fff;border-radius:14px;padding:14px;width:100%;max-width:520px}
 .copy-inner textarea{width:100%;height:300px;font-size:16px;line-height:1.7;border:1px solid #d5dde8;border-radius:8px;padding:8px;resize:none;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .copy-inner .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
-.copy-inner .row button{padding:9px 15px;font-size:15px}
-.copy-inner .row button.primary{background:#16a34a;color:#fff}
+.copy-inner .row button,.copy-inner .row a{padding:9px 15px;font-size:15px}
+.copy-inner .row button.primary,.copy-inner .row a.primary{background:#16a34a;color:#fff}
+.img-export-box{max-width:92vw;width:760px;max-height:90vh;display:flex;flex-direction:column;padding:12px}
+.img-export-title{font-size:17px;font-weight:900;margin-bottom:8px;color:#1e293b}
+.img-export-wrap{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#e2e8f0;border-radius:10px;padding:8px;text-align:center;max-height:58vh;user-select:auto;-webkit-user-select:auto}
+.img-export-wrap img{max-width:100%;height:auto;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.15);background:#fff;display:block;margin:0 auto;pointer-events:auto;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+.img-tip{font-size:13px;color:#475569;font-weight:700;margin-top:8px;line-height:1.5}
 .cloud-inner input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin:8px 0}
 .cloud-tips{font-size:13px;color:#64748b;line-height:1.6}
 .note-title{font-size:17px;font-weight:900;color:#1e293b;margin-bottom:10px}
@@ -100,7 +105,7 @@ tr.sep-row td.sep-right{background:#2563eb}
 <div class="spacer"></div>
 <button class="btn btn-compare" onclick="openCompare()">对比昨天</button>
 <button class="btn btn-cloud" onclick="openCloudBox()">☁️ 云端</button>
-<button class="btn btn-copy" onclick="copyResult()">复制发微信</button>
+<button class="btn btn-copy" onclick="openTableImage()">表格发微信</button>
 </div>
 <div id="cloudTip" class="cloud-tip"></div>
 <div id="lockBanner" class="lock-banner">🔒 该记录已超过24小时，历史记录不可修改（仅可查看/复制）</div>
@@ -111,6 +116,7 @@ tr.sep-row td.sep-right{background:#2563eb}
 </table>
 </div>
 </div>
+
 <div id="copyBox" class="copy-box">
 <div class="copy-inner">
 <textarea id="copyText" readonly></textarea>
@@ -120,6 +126,24 @@ tr.sep-row td.sep-right{background:#2563eb}
 </div>
 </div>
 </div>
+
+<div id="imageBox" class="copy-box">
+<div class="copy-inner img-export-box">
+<div class="img-export-title">表格图片（发微信）</div>
+<div class="img-export-wrap" id="imgWrap">
+<img id="exportImg" alt="料台记录表">
+</div>
+<div class="img-tip">华为手机最稳：点下面“新页面打开图片”，到新页面后长按图片 → 保存/发送给朋友。或点“直接分享”调起系统微信。</div>
+<div class="row">
+<button class="btn-clear" onclick="hideImageBox()">关闭</button>
+<button class="btn-clear" onclick="copyTextVersion()">复制文字版</button>
+<button class="btn-clear" onclick="downloadTableImage()">保存图片</button>
+<button class="btn-cloud" onclick="shareTableImage()">直接分享</button>
+<a id="openImgTab" class="btn primary" target="_blank" rel="noopener" href="#">新页面打开图片</a>
+</div>
+</div>
+</div>
+
 <div id="cloudBox" class="copy-box">
 <div class="copy-inner cloud-inner">
 <div style="font-size:17px;font-weight:900">☁️ 云端保存设置</div>
@@ -133,6 +157,7 @@ tr.sep-row td.sep-right{background:#2563eb}
 </div>
 </div>
 </div>
+
 <div id="compareBox" class="copy-box">
 <div class="copy-inner compare-inner">
 <div id="compareTitle" class="compare-title">对比昨天</div>
@@ -144,14 +169,15 @@ tr.sep-row td.sep-right{background:#2563eb}
 </div>
 </div>
 </div>
+
 <div id="noteBox" class="copy-box">
 <div class="copy-inner">
 <div id="noteTitle" class="note-title">备注</div>
 <div class="note-tags">
+<button type="button" class="note-tag" data-tag="停料">停料</button>
 <button type="button" class="note-tag" data-tag="虾多">虾多</button>
 <button type="button" class="note-tag" data-tag="虾少">虾少</button>
 <button type="button" class="note-tag" data-tag="暗浮">暗浮</button>
-<button type="button" class="note-tag" data-tag="停料">停料</button>
 <button type="button" class="note-tag" data-tag="底酸">底酸</button>
 <button type="button" class="note-tag" data-tag="大量蜕壳">大量蜕壳</button>
 </div>
@@ -165,21 +191,22 @@ tr.sep-row td.sep-right{background:#2563eb}
 </div>
 </div>
 <div id="toast" class="toast"></div>
+
 <script>
 const SHEDS=[];for(let i=1;i<=53;i++){if(i!==29)SHEDS.push(i)}
-const H24=24*60*60*1000,REPO='huxuhua1020/huxuhua1020.github.io',CLOUD_PATH='data/records.json',TOKEN_KEY='gh_token_huxuhua',FIXED_TAGS=['虾多','虾少','暗浮','停料','底酸','大量蜕壳'];
-let currentDate='',state=createEmptyState(),isLocked=false,cloudTimer=null,cloudBusy=false,cloudQueued=false,lastCompareText='',comparePrevDate='',currentNoteShed=null;
+const H24=24*60*60*1000,REPO='huxuhua1020/huxuhua1020.github.io',CLOUD_PATH='data/records.json',TOKEN_KEY='gh_token_huxuhua',FIXED_TAGS=['停料','虾多','虾少','暗浮','底酸','大量蜕壳'];
+let currentDate='',state=createEmptyState(),isLocked=false,cloudTimer=null,cloudBusy=false,cloudQueued=false,lastCompareText='',comparePrevDate='',currentNoteShed=null,lastTableImageBlob=null,lastTableImageUrl='',lastTableImageName='';
 function createEmptyState(){const s={};SHEDS.forEach(id=>{s[id]={morning:{feed:'',dead:0},evening:{feed:'',dead:0},note:{tags:[],text:''}}});return s}
 function getTodayStr(){const d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${dd}`}
 function addDays(dateStr,delta){const p=String(dateStr).split('-');if(p.length!==3)return dateStr;const d=new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));d.setDate(d.getDate()+delta);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function buildTable(){const tbody=document.getElementById('tbody');let html='';SHEDS.forEach(id=>{html+=`<tr class="morning-row" data-shed="${id}" data-period="morning"><td class="shed-cell" rowspan="2"><div class="shed-title">${id}号</div><button type="button" class="note-btn" data-shed="${id}">备注</button></td><td class="feed-cell"><div class="watermark">早</div><div class="opt-row"><button type="button" class="opt-btn" data-act="feed" data-val="微">微</button><button type="button" class="opt-btn" data-act="feed" data-val="少">少</button><button type="button" class="opt-btn" data-act="feed" data-val="中">中</button><button type="button" class="opt-btn" data-act="feed" data-val="大">大</button></div></td><td class="dead-cell"><div class="dead-box"><button type="button" class="step-btn" data-act="dec">−</button><button type="button" class="count-box" data-act="reset">0</button><button type="button" class="step-btn" data-act="inc">+</button></div></td></tr><tr class="evening-row" data-shed="${id}" data-period="evening"><td class="feed-cell"><div class="watermark">晚</div><div class="opt-row"><button type="button" class="opt-btn" data-act="feed" data-val="微">微</button><button type="button" class="opt-btn" data-act="feed" data-val="少">少</button><button type="button" class="opt-btn" data-act="feed" data-val="中">中</button><button type="button" class="opt-btn" data-act="feed" data-val="大">大</button></div></td><td class="dead-cell"><div class="dead-box"><button type="button" class="step-btn" data-act="dec">−</button><button type="button" class="count-box" data-act="reset">0</button><button type="button" class="step-btn" data-act="inc">+</button></div></td></tr><tr class="sep-row" aria-hidden="true"><td class="sep-left"></td><td class="sep-right" colspan="2"></td></tr>`});tbody.innerHTML=html;document.querySelectorAll('.note-btn').forEach(btn=>bindImmediateTap(btn,()=>openNoteBox(btn.dataset.shed)))}
-function getNoteText(note){if(!note)return '';if(typeof note==='string')return note.trim();const tags=Array.isArray(note.tags)?note.tags:[],text=(note.text||'').trim();return [...tags,text].filter(Boolean).join(' ')}
+function getNoteText(note){if(!note)return '';if(typeof note==='string')return note.trim();const arr=Array.isArray(note.tags)?note.tags:[],tags=FIXED_TAGS.filter(t=>arr.includes(t)),text=(note.text||'').trim();return [...tags,text].filter(Boolean).join(' ')}
 function syncNoteUI(shed){const btn=document.querySelector(`.note-btn[data-shed="${shed}"]`);if(!btn)return;btn.classList.toggle('has-note',!!getNoteText(state[shed].note))}
 function syncRowUI(shed,period){const tr=document.querySelector(`tr[data-shed="${shed}"][data-period="${period}"]`);if(!tr)return;const rowData=state[shed][period];tr.querySelectorAll('.opt-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.val===rowData.feed));tr.querySelector('.count-box').textContent=rowData.dead}
 function syncAllUI(){SHEDS.forEach(id=>{syncRowUI(id,'morning');syncRowUI(id,'evening');syncNoteUI(id)})}
 function updateLockUI(){const b=document.getElementById('lockBanner'),c=document.getElementById('tableCard');if(isLocked){b.style.display='block';c.classList.add('locked')}else{b.style.display='none';c.classList.remove('locked')}}
 function storageKey(d){return 'feedTableRecord_'+d}
-function normalizeNote(note){if(!note)return{tags:[],text:''};if(typeof note==='string')return{tags:[],text:note.trim()};return{tags:Array.isArray(note.tags)?note.tags.filter(t=>FIXED_TAGS.includes(t)):[],text:typeof note.text==='string'?note.text:''}}
+function normalizeNote(note){if(!note)return{tags:[],text:''};if(typeof note==='string')return{tags:[],text:note.trim()};const arr=Array.isArray(note.tags)?note.tags:[];return{tags:FIXED_TAGS.filter(t=>arr.includes(t)),text:typeof note.text==='string'?note.text:''}}
 function normalizeRecordData(loaded){const r=createEmptyState();if(loaded&&typeof loaded==='object'){SHEDS.forEach(id=>{if(loaded[id]){const m=loaded[id].morning||{},e=loaded[id].evening||{};r[id].morning={feed:typeof m.feed==='string'?m.feed:'',dead:Number(m.dead)||0};r[id].evening={feed:typeof e.feed==='string'?e.feed:'',dead:Number(e.dead)||0};r[id].note=normalizeNote(loaded[id].note)}})}return r}
 function readRecordByDate(d){try{const raw=localStorage.getItem(storageKey(d));if(!raw)return null;const p=JSON.parse(raw);if(p&&p.data)return{updatedAt:p.updatedAt||0,data:normalizeRecordData(p.data)};return{updatedAt:0,data:normalizeRecordData(p)}}catch(e){return null}}
 function saveState(skipCloud){if(!currentDate||isLocked)return;try{localStorage.setItem(storageKey(currentDate),JSON.stringify({updatedAt:Date.now(),data:state}))}catch(e){}if(!skipCloud)scheduleCloudSave()}
@@ -198,26 +225,161 @@ bindImmediateTap(document.getElementById('btnNoteSave'),saveNote);
 document.querySelectorAll('#noteBox .note-tag').forEach(btn=>btn.addEventListener('click',()=>{if(isLocked){toast('超过24小时，历史记录不可修改');return}btn.classList.toggle('active')}));
 document.getElementById('noteBox').addEventListener('click',function(e){if(e.target===this)forceCloseNoteBox()});
 document.getElementById('noteCustomInput').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();saveNote()}});
+
 let firstTapEl=null,firstTapTime=0;
 document.addEventListener('click',function(e){const target=e.target.closest('.opt-btn, .step-btn, .count-box');if(!target)return;e.preventDefault();if(isLocked){toast('超过24小时，历史记录不可修改');return}const now=Date.now();if(firstTapEl===target&&(now-firstTapTime)<=400){firstTapEl=null;firstTapTime=0;target.classList.remove('tap-first');handleDoubleTap(target)}else{firstTapEl=target;firstTapTime=now;target.classList.add('tap-first');setTimeout(()=>target.classList.remove('tap-first'),150)}});
 function handleDoubleTap(btn){if(isLocked){toast('超过24小时，历史记录不可修改');return}const tr=btn.closest('tr'),shed=tr.dataset.shed,period=tr.dataset.period,act=btn.dataset.act,d=state[shed][period],pText=period==='morning'?'早':'晚';if(act==='feed'){const val=btn.dataset.val;if(d.feed===val){d.feed='';toast(`${shed}号 ${pText} 已取消`)}else{d.feed=val;toast(`${shed}号 ${pText} 料台：${val}`)}syncRowUI(shed,period)}else if(act==='inc'){d.dead=(d.dead||0)+1;toast(`${shed}号 ${pText} 掉苗：${d.dead}`);syncRowUI(shed,period)}else if(act==='dec'){d.dead=Math.max(0,(d.dead||0)-1);toast(`${shed}号 ${pText} 掉苗：${d.dead}`);syncRowUI(shed,period)}else if(act==='reset'){d.dead=0;toast(`${shed}号 ${pText} 掉苗归零`);syncRowUI(shed,period)}saveState()}
-function strEm(str){let w=0;for(const ch of str){if(/[\u4e00-\u9fa5]/.test(ch))w+=1;else if(ch==='-'||/[0-9]/.test(ch))w+=.5;else w+=.5}return w}
-function padEarly(str){const target=4;const need=Math.max(0,Math.round(target-strEm(str)));return str+'　'.repeat(need)}
-function idSlot(id){return id<10?`${id}号  `:`${id}号`}
-function formatPart(label,data){const feed=data.feed||'',dead=data.dead||0;if(!feed&&dead===0)return '';let s=label;if(feed)s+=feed;if(dead>0)s+=`-掉${dead}`;return s}
+
+function cellText(data){const feed=data.feed||'',dead=data.dead||0;if(!feed&&dead===0)return '';if(feed&&dead>0)return `${feed}-掉${dead}`;if(feed)return feed;return `-掉${dead}`}
 function feedCountText(fc){const parts=[];if(fc.微>0)parts.push(`微${fc.微}`);if(fc.少>0)parts.push(`少${fc.少}`);if(fc.中>0)parts.push(`中${fc.中}`);if(fc.大>0)parts.push(`大${fc.大}`);return parts.length?parts.join(' '):''}
-function buildText(){const parts=currentDate.split('-'),dateLabel=parts.length===3?`${Number(parts[1])}月${Number(parts[2])}号`:currentDate,lines=[`【料台记录】${dateLabel}`];let deadShedCount=0,uneatenTotal=0,uneatenMorning=0,uneatenEvening=0,recordedSheds=0;const feedCount={微:0,少:0,中:0,大:0};SHEDS.forEach(id=>{const m=state[id].morning,e=state[id].evening,noteStr=getNoteText(state[id].note),mStr=formatPart('早',m),eStr=formatPart('晚',e);if(!mStr&&!eStr&&!noteStr)return;recordedSheds++;const idStr=idSlot(id);if(mStr&&eStr)lines.push(`${idStr}${padEarly(mStr)}　${eStr}`);else if(mStr)lines.push(`${idStr}${mStr}`);else if(eStr)lines.push(`${idStr}${padEarly('')}　${eStr}`);else lines.push(idStr);if(noteStr)lines.push(`备注：${noteStr}`);if(m.dead>0||e.dead>0)deadShedCount++;if(m.feed){uneatenMorning++;uneatenTotal++;feedCount[m.feed]=(feedCount[m.feed]||0)+1}if(e.feed){uneatenEvening++;uneatenTotal++;feedCount[e.feed]=(feedCount[e.feed]||0)+1}});if(recordedSheds===0){lines.push('暂无记录');return lines.join('\n')}lines.push('','【统计】',`掉苗棚数：${deadShedCount}个`);if(uneatenTotal>0){lines.push(`剩料合计：${uneatenTotal}个棚（早${uneatenMorning}/晚${uneatenEvening}）`);const fcText=feedCountText(feedCount);if(fcText)lines.push(`剩料分类：${fcText}`)}else lines.push('剩料合计：0');return lines.join('\n')}
-function copyResult(){const text=buildText();if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(()=>toast('已复制，去微信粘贴')).catch(()=>openCopyBox(text))}else openCopyBox(text)}
+function getDateLabel(){const p=currentDate.split('-');return p.length===3?`${Number(p[1])}月${Number(p[2])}号`:currentDate}
+function dataURLToBlob(dataUrl){const arr=dataUrl.split(','),mime=arr[0].match(/:(.*?);/)[1],bstr=atob(arr[1]);let n=bstr.length,u8=new Uint8Array(n);while(n--)u8[n]=bstr.charCodeAt(n);return new Blob([u8],{type:mime})}
+function wrapCanvasText(ctx,text,maxWidth){if(!text)return [''];const out=[];let cur='';for(const ch of String(text)){const test=cur+ch;if(ctx.measureText(test).width>maxWidth&&cur){out.push(cur);cur=ch}else cur=test}if(cur)out.push(cur);return out.length?out:['']}
+
+function buildTableImageDataUrl(){
+  const rows=[];let deadShedCount=0,uneatenTotal=0,uneatenMorning=0,uneatenEvening=0;
+  const feedCount={微:0,少:0,中:0,大:0};
+  SHEDS.forEach(id=>{
+    const m=state[id].morning,e=state[id].evening,noteStr=getNoteText(state[id].note);
+    const mCell=cellText(m),eCell=cellText(e);
+    if(!mCell&&!eCell&&!noteStr)return;
+    rows.push({id,mCell,eCell,noteStr});
+    if(m.dead>0||e.dead>0)deadShedCount++;
+    if(m.feed){uneatenMorning++;uneatenTotal++;feedCount[m.feed]++}
+    if(e.feed){uneatenEvening++;uneatenTotal++;feedCount[e.feed]++}
+  });
+  if(rows.length===0)return null;
+
+  const W=740,pad=14;
+  const cols=[94,158,158,316];
+  const fontCell='bold 20px "Microsoft YaHei","PingFang SC",sans-serif';
+  const fontShed='bold 21px "Microsoft YaHei","PingFang SC",sans-serif';
+  const fontNote='600 18px "Microsoft YaHei","PingFang SC",sans-serif';
+  const fontHead='bold 20px "Microsoft YaHei","PingFang SC",sans-serif';
+  const fontTitle='bold 26px "Microsoft YaHei","PingFang SC",sans-serif';
+  const fontStat='bold 18px "Microsoft YaHei","PingFang SC",sans-serif';
+
+  const measCanvas=document.createElement('canvas');
+  const mctx=measCanvas.getContext('2d');
+  mctx.font=fontNote;
+  const prepared=rows.map(r=>{
+    const lines=wrapCanvasText(mctx,r.noteStr,cols[3]-16);
+    const h=Math.max(44,lines.length*24+14);
+    return {...r,noteLines:lines,rowH:h};
+  });
+
+  const titleH=56, headH=44;
+  const tableH=headH+prepared.reduce((s,r)=>s+r.rowH,0);
+  const statsLines=[`掉苗棚数：${deadShedCount}个`, `剩料合计：${uneatenTotal>0?`${uneatenTotal}个棚（早${uneatenMorning}/晚${uneatenEvening}）`:'0'}`];
+  const fcText=feedCountText(feedCount);
+  if(fcText)statsLines.push(`剩料分类：${fcText}`);
+  const statsH=18+statsLines.length*28+14;
+  const totalH=pad+titleH+tableH+14+statsH+pad;
+
+  const dpr=Math.min(window.devicePixelRatio||2,3);
+  const canvas=document.createElement('canvas');
+  canvas.width=W*dpr;canvas.height=totalH*dpr;
+  const ctx=canvas.getContext('2d');
+  ctx.scale(dpr,dpr);
+
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,totalH);
+  ctx.fillStyle='#17305b';ctx.font=fontTitle;ctx.textAlign='left';ctx.textBaseline='middle';
+  ctx.fillText(`【料台记录】${getDateLabel()}`,pad,pad+titleH/2);
+
+  let y=pad+titleH;
+  const headCols=['棚号','早','晚','备注'];
+  let x=pad;
+  ctx.fillStyle='#17305b';ctx.fillRect(pad,y,W-pad*2,headH);
+  ctx.fillStyle='#ffffff';ctx.font=fontHead;ctx.textAlign='center';ctx.textBaseline='middle';
+  for(let i=0;i<4;i++){ctx.fillText(headCols[i],x+cols[i]/2,y+headH/2);x+=cols[i]}
+  y+=headH;
+
+  prepared.forEach((r,idx)=>{
+    const rh=r.rowH;
+    if(idx%2===1){ctx.fillStyle='#f8fafc';ctx.fillRect(pad,y,W-pad*2,rh)}
+    ctx.fillStyle='#2563eb';ctx.fillRect(pad,y,cols[0],rh);
+    ctx.fillStyle='#ffffff';ctx.font=fontShed;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(`${r.id}号`,pad+cols[0]/2,y+rh/2);
+
+    ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1;
+    let lx=pad;for(let i=0;i<=4;i++){ctx.beginPath();ctx.moveTo(lx,y);ctx.lineTo(lx,y+rh);ctx.stroke();lx+=(i<4?cols[i]:0)}
+    ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(pad,y+rh);ctx.lineTo(W-pad,y+rh);ctx.stroke();
+
+    ctx.font=fontCell;ctx.textAlign='center';
+    ctx.fillStyle='#1d4ed8';ctx.fillText(r.mCell||'',pad+cols[0]+cols[1]/2,y+rh/2);
+    ctx.fillStyle='#c2610a';ctx.fillText(r.eCell||'',pad+cols[0]+cols[1]+cols[2]/2,y+rh/2);
+
+    ctx.fillStyle='#334155';ctx.font=fontNote;ctx.textAlign='left';ctx.textBaseline='middle';
+    const nx=pad+cols[0]+cols[1]+cols[2]+10;
+    const startY=y+(rh-(r.noteLines.length-1)*24)/2;
+    r.noteLines.forEach((line,li)=>{ctx.fillText(line,nx,startY+li*24)});
+    y+=rh;
+  });
+
+  ctx.strokeStyle='#94a3b8';ctx.lineWidth=1.5;
+  ctx.strokeRect(pad,pad+titleH,W-pad*2,tableH);
+
+  y+=14;
+  ctx.fillStyle='#f8fafc';ctx.fillRect(pad,y,W-pad*2,statsH);
+  ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1;ctx.strokeRect(pad,y,W-pad*2,statsH);
+  ctx.fillStyle='#334155';ctx.font=fontStat;ctx.textAlign='left';ctx.textBaseline='middle';
+  statsLines.forEach((s,i)=>{ctx.fillText(s,pad+12,y+24+i*28)});
+
+  return canvas.toDataURL('image/png');
+}
+
+function openTableImage(){
+  const dataUrl=buildTableImageDataUrl();
+  if(!dataUrl){toast('暂无记录，无法生成表格');return}
+  const blob=dataURLToBlob(dataUrl);
+  if(lastTableImageUrl){try{URL.revokeObjectURL(lastTableImageUrl)}catch(e){}}
+  lastTableImageBlob=blob;
+  lastTableImageUrl=URL.createObjectURL(blob);
+  lastTableImageName=`料台记录_${getDateLabel()}.png`;
+  document.getElementById('exportImg').src=lastTableImageUrl;
+  const openLink=document.getElementById('openImgTab');
+  openLink.href=lastTableImageUrl;
+  document.getElementById('imageBox').classList.add('show');
+}
+
+function hideImageBox(){document.getElementById('imageBox').classList.remove('show')}
+
+function downloadTableImage(){
+  if(!lastTableImageUrl){toast('请先生成图片');return}
+  const a=document.createElement('a');
+  a.href=lastTableImageUrl;a.download=lastTableImageName||'料台记录.png';
+  document.body.appendChild(a);a.click();a.remove();
+  toast('若没保存成功，请点“新页面打开图片”长按保存');
+}
+
+async function shareTableImage(){
+  if(!lastTableImageBlob){toast('请先生成图片');return}
+  const file=new File([lastTableImageBlob],lastTableImageName||'料台记录.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:'料台记录'});return}catch(e){}
+  }
+  toast('当前浏览器不支持直接分享，请点“新页面打开图片”长按保存');
+}
+
+function copyTextVersion(){
+  hideImageBox();
+  const text=buildText();
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(()=>toast('文字已复制')).catch(()=>openCopyBox(text))}else openCopyBox(text);
+}
+
+function buildText(){const lines=[`【料台记录】${getDateLabel()}`];let recorded=0;SHEDS.forEach(id=>{const m=state[id].morning,e=state[id].evening,noteStr=getNoteText(state[id].note),mCell=cellText(m),eCell=cellText(e);if(!mCell&&!eCell&&!noteStr)return;recorded++;lines.push(`${id}号 早:${mCell||'-'} 晚:${eCell||'-'}${noteStr?' 备注:'+noteStr:''}`)});return recorded?lines.join('\n'):'暂无记录'}
 function openCopyBox(text){const box=document.getElementById('copyBox'),ta=document.getElementById('copyText');ta.value=text;box.classList.add('show');setTimeout(()=>{ta.focus();ta.select()},50)}
 function hideCopyBox(){document.getElementById('copyBox').classList.remove('show')}
 function copyFromBox(){const ta=document.getElementById('copyText');ta.select();try{if(document.execCommand('copy'))toast('已复制');else toast('请长按文本手动复制')}catch(e){toast('请长按文本手动复制')}}
+
 function calcStats(data){let deadTotal=0,deadM=0,deadE=0,uneatenTotal=0,uneatenM=0,uneatenE=0;const feedCount={微:0,少:0,中:0,大:0};SHEDS.forEach(id=>{const m=data[id].morning,e=data[id].evening;deadM+=m.dead||0;deadE+=e.dead||0;deadTotal+=(m.dead||0)+(e.dead||0);if(m.feed){uneatenM++;uneatenTotal++;feedCount[m.feed]++}if(e.feed){uneatenE++;uneatenTotal++;feedCount[e.feed]++}});return{deadTotal,deadM,deadE,uneatenTotal,uneatenM,uneatenE,feedCount}}
 function feedChangeText(p,c){p=p||'-';c=c||'-';return p===c?p:`${p}→${c}`}
 function deadChangeText(p,c){p=p||0;c=c||0;return p===c?String(c):`${p}→${c}`}
 function openCompare(){comparePrevDate=addDays(currentDate,-1);renderCompare(comparePrevDate);document.getElementById('compareBox').classList.add('show');if(getToken())cloudPull(false).then(()=>{if(document.getElementById('compareBox').classList.contains('show'))renderCompare(comparePrevDate)})}
 function hideCompareBox(){document.getElementById('compareBox').classList.remove('show')}
 function renderCompare(prevDate){const prevRec=readRecordByDate(prevDate),currData=state,title=document.getElementById('compareTitle'),body=document.getElementById('compareBody'),summary=document.getElementById('compareSummary');title.textContent=`对比：${prevDate} → ${currentDate}`;if(!prevRec){body.textContent=`前一天（${prevDate}）暂无记录。`;summary.textContent='前一天没有数据，无法对比。';lastCompareText=`【与前一天对比】${prevDate} → ${currentDate}\n前一天暂无记录`;return}const prevData=prevRec.data,prevStats=calcStats(prevData),currStats=calcStats(currData),lines=[],htmlParts=[];let changedSheds=0;SHEDS.forEach(id=>{const pm=prevData[id].morning,pe=prevData[id].evening,cm=currData[id].morning,ce=currData[id].evening,prevHas=!!pm.feed||pm.dead>0||!!pe.feed||pe.dead>0,currHas=!!cm.feed||cm.dead>0||!!ce.feed||ce.dead>0;if(!prevHas&&!currHas)return;const dFM=pm.feed!==cm.feed,dFE=pe.feed!==ce.feed,dDM=(pm.dead||0)!==(cm.dead||0),dDE=(pe.dead||0)!==(ce.dead||0);if(dFM||dFE||dDM||dDE)changedSheds++;const mFeedTxt=feedChangeText(pm.feed,cm.feed),eFeedTxt=feedChangeText(pe.feed,ce.feed),mDeadTxt=deadChangeText(pm.dead,cm.dead),eDeadTxt=deadChangeText(pe.dead,ce.dead);lines.push(`${id}号  早:${mFeedTxt}  晚:${eFeedTxt}  掉苗:早${mDeadTxt}/晚${eDeadTxt}`);htmlParts.push(`<b>${id}号</b>  早料台: <span class="${dFM?'diff-up':'diff-same'}">${mFeedTxt}</span>  晚料台: <span class="${dFE?'diff-up':'diff-same'}">${eFeedTxt}</span>  掉苗: 早<span class="${dDM?'diff-up':'diff-same'}">${mDeadTxt}</span> / 晚<span class="${dDE?'diff-up':'diff-same'}">${eDeadTxt}</span>`)});body.innerHTML=lines.length?htmlParts.join('<br>'):'这两天都没有记录。';const dDead=currStats.deadTotal-prevStats.deadTotal,dUneaten=currStats.uneatenTotal-prevStats.uneatenTotal,deadSign=dDead>0?`+${dDead}`:String(dDead),uneatenSign=dUneaten>0?`+${dUneaten}`:String(dUneaten),prevFcText=feedCountText(prevStats.feedCount)||'无',currFcText=feedCountText(currStats.feedCount)||'无';summary.innerHTML=`掉苗：昨天 <b>${prevStats.deadTotal}</b> → 今天 <b>${currStats.deadTotal}</b>（${deadSign}）<br>掉苗早晚：昨 早${prevStats.deadM}/晚${prevStats.deadE} → 今 早${currStats.deadM}/晚${currStats.deadE}<br>剩料：昨天 <b>${prevStats.uneatenTotal}</b> → 今天 <b>${currStats.uneatenTotal}</b>（${uneatenSign}）<br>剩料分类：昨 ${prevFcText} → 今 ${currFcText}<br>有变化棚数：<b>${changedSheds}</b> 个`;lastCompareText=[`【与前一天对比】${prevDate} → ${currentDate}`,...lines,'','【统计对比】',`掉苗：昨${prevStats.deadTotal} → 今${currStats.deadTotal}（${deadSign}）`,`掉苗早晚：昨 早${prevStats.deadM}/晚${prevStats.deadE} → 今 早${currStats.deadM}/晚${currStats.deadE}`,`剩料：昨${prevStats.uneatenTotal} → 今${currStats.uneatenTotal}（${uneatenSign}）`,`剩料分类：昨 ${prevFcText} → 今 ${currFcText}`,`有变化棚数：${changedSheds}`].join('\n')}
-function copyCompareText(){if(!lastCompareText){toast('没有可复制的对比');return}if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(lastCompareText).then(()=>toast('对比已复制，去微信粘贴')).catch(()=>fallbackCopy(lastCompareText))}else fallbackCopy(lastCompareText)}
+function copyCompareText(){if(!lastCompareText){toast('没有可复制的对比');return}if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(lastCompareText).then(()=>toast('对比已复制')).catch(()=>fallbackCopy(lastCompareText))}else fallbackCopy(lastCompareText)}
 function fallbackCopy(text){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('对比已复制')}catch(e){toast('复制失败，请手动复制')}ta.remove()}
 function getToken(){return localStorage.getItem(TOKEN_KEY)||''}
 function updateCloudTip(){const el=document.getElementById('cloudTip');if(!el)return;if(getToken()){el.textContent='☁️ 云端已配置：修改后会自动保存到网站';el.style.color='#0369a1';el.style.background='#e0f2fe';el.style.border='1px solid #bae6fd'}else{el.textContent='☁️ 未配置云端：记录只存本机，点这里配置';el.style.color='#b45309';el.style.background='#fff7ed';el.style.border='1px solid #fed7aa'}el.style.display='block';el.onclick=openCloudBox}
