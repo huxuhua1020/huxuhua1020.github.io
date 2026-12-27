@@ -65,23 +65,23 @@ tr.sep-row td.sep-right{background:#2563eb}
 .copy-inner .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
 .copy-inner .row button,.copy-inner .row a{padding:9px 15px;font-size:15px}
 .copy-inner .row button.primary,.copy-inner .row a.primary{background:#16a34a;color:#fff}
-.img-export-box{max-width:92vw;width:760px;max-height:90vh;display:flex;flex-direction:column;padding:12px}
+.img-export-box{max-width:94vw;width:860px;max-height:90vh;display:flex;flex-direction:column;padding:12px}
 .img-export-title{font-size:17px;font-weight:900;margin-bottom:8px;color:#1e293b}
 .img-export-wrap{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#e2e8f0;border-radius:10px;padding:8px;text-align:center;max-height:58vh;user-select:auto;-webkit-user-select:auto}
 .img-export-wrap img{max-width:100%;height:auto;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.15);background:#fff;display:block;margin:0 auto;pointer-events:auto;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
 .img-tip{font-size:13px;color:#475569;font-weight:700;margin-top:8px;line-height:1.5}
 .cloud-inner input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin:8px 0}
 .cloud-tips{font-size:13px;color:#64748b;line-height:1.6}
-.note-title{font-size:17px;font-weight:900;color:#1e293b;margin-bottom:10px}
-.note-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.note-tag{border:1.5px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:999px;padding:7px 12px;font-size:15px;font-weight:800;cursor:pointer;user-select:none}
+.note-title{font-size:17px;font-weight:900;color:#1e293b;margin-bottom:8px}
+.note-section-title{font-size:14px;font-weight:900;color:#334155;margin:8px 0 6px}
+.note-tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}
+.note-tag{border:1.5px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:999px;padding:6px 11px;font-size:14px;font-weight:800;cursor:pointer;user-select:none}
 .note-tag.active{background:#2563eb;border-color:#2563eb;color:#fff}
-.note-actions-top{display:flex;gap:8px;margin-bottom:12px}
-.note-actions-top button{flex:1;padding:11px 8px;font-size:16px;font-weight:900;border-radius:9px;border:0;cursor:pointer;user-select:none}
+.note-actions-top{display:flex;gap:8px;margin-bottom:10px}
+.note-actions-top button{flex:1;padding:10px 8px;font-size:15px;font-weight:900;border-radius:9px;border:0;cursor:pointer;user-select:none}
 .note-actions-top button.primary{background:#16a34a;color:#fff}
 .note-actions-top button.btn-clear{background:#e2e8f0;color:#475569}
-.note-custom-label{font-size:13px;font-weight:800;color:#475569;margin-bottom:4px;display:block}
-.note-custom{width:100%;padding:10px;border:1.5px solid #cbd5e1;border-radius:9px;font-size:16px;outline:none}
+.note-custom{width:100%;padding:9px;border:1.5px solid #cbd5e1;border-radius:9px;font-size:15px;outline:none;margin-bottom:6px}
 .note-custom:focus{border-color:#3b82f6}
 .compare-inner{max-height:85vh;display:flex;flex-direction:column}
 .compare-title{font-size:17px;font-weight:900;color:#1e293b;margin-bottom:8px}
@@ -173,58 +173,73 @@ tr.sep-row td.sep-right{background:#2563eb}
 <div id="noteBox" class="copy-box">
 <div class="copy-inner">
 <div id="noteTitle" class="note-title">备注</div>
-<div class="note-tags">
+<div class="note-actions-top">
+<button class="btn-clear" type="button" id="btnNoteClose">关闭</button>
+<button class="btn-clear" type="button" id="btnNoteClear">清空</button>
+<button class="primary" type="button" id="btnNoteSave">保存备注</button>
+</div>
+
+<div class="note-section-title">早备注</div>
+<div class="note-tags" data-period="m">
 <button type="button" class="note-tag" data-tag="停料">停料</button>
+<button type="button" class="note-tag" data-tag="闷气头">闷气头</button>
 <button type="button" class="note-tag" data-tag="虾多">虾多</button>
 <button type="button" class="note-tag" data-tag="虾少">虾少</button>
 <button type="button" class="note-tag" data-tag="暗浮">暗浮</button>
 <button type="button" class="note-tag" data-tag="底酸">底酸</button>
 <button type="button" class="note-tag" data-tag="大量蜕壳">大量蜕壳</button>
 </div>
-<div class="note-actions-top">
-<button class="btn-clear" type="button" id="btnNoteClose">关闭</button>
-<button class="btn-clear" type="button" id="btnNoteClear">清空</button>
-<button class="primary" type="button" id="btnNoteSave">保存备注</button>
+<input id="noteCustomInputM" class="note-custom" type="text" placeholder="早备注手动输入..." enterkeyhint="next">
+
+<div class="note-section-title">晚备注</div>
+<div class="note-tags" data-period="e">
+<button type="button" class="note-tag" data-tag="停料">停料</button>
+<button type="button" class="note-tag" data-tag="闷气头">闷气头</button>
+<button type="button" class="note-tag" data-tag="虾多">虾多</button>
+<button type="button" class="note-tag" data-tag="虾少">虾少</button>
+<button type="button" class="note-tag" data-tag="暗浮">暗浮</button>
+<button type="button" class="note-tag" data-tag="底酸">底酸</button>
+<button type="button" class="note-tag" data-tag="大量蜕壳">大量蜕壳</button>
 </div>
-<label class="note-custom-label">手动编辑</label>
-<input id="noteCustomInput" class="note-custom" type="text" placeholder="手动输入其他备注..." enterkeyhint="done">
+<input id="noteCustomInputE" class="note-custom" type="text" placeholder="晚备注手动输入..." enterkeyhint="done">
 </div>
 </div>
 <div id="toast" class="toast"></div>
 
 <script>
 const SHEDS=[];for(let i=1;i<=53;i++){if(i!==29)SHEDS.push(i)}
-const H24=24*60*60*1000,REPO='huxuhua1020/huxuhua1020.github.io',CLOUD_PATH='data/records.json',TOKEN_KEY='gh_token_huxuhua',FIXED_TAGS=['停料','虾多','虾少','暗浮','底酸','大量蜕壳'];
+const H24=24*60*60*1000,REPO='huxuhua1020/huxuhua1020.github.io',CLOUD_PATH='data/records.json',TOKEN_KEY='gh_token_huxuhua',FIXED_TAGS=['停料','闷气头','虾多','虾少','暗浮','底酸','大量蜕壳'];
 let currentDate='',state=createEmptyState(),isLocked=false,cloudTimer=null,cloudBusy=false,cloudQueued=false,lastCompareText='',comparePrevDate='',currentNoteShed=null,lastTableImageBlob=null,lastTableImageUrl='',lastTableImageName='';
-function createEmptyState(){const s={};SHEDS.forEach(id=>{s[id]={morning:{feed:'',dead:0},evening:{feed:'',dead:0},note:{tags:[],text:''}}});return s}
+function createEmptyState(){const s={};SHEDS.forEach(id=>{s[id]={morning:{feed:'',dead:0},evening:{feed:'',dead:0},mNote:{tags:[],text:''},eNote:{tags:[],text:''}}});return s}
 function getTodayStr(){const d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${dd}`}
 function addDays(dateStr,delta){const p=String(dateStr).split('-');if(p.length!==3)return dateStr;const d=new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));d.setDate(d.getDate()+delta);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function buildTable(){const tbody=document.getElementById('tbody');let html='';SHEDS.forEach(id=>{html+=`<tr class="morning-row" data-shed="${id}" data-period="morning"><td class="shed-cell" rowspan="2"><div class="shed-title">${id}号</div><button type="button" class="note-btn" data-shed="${id}">备注</button></td><td class="feed-cell"><div class="watermark">早</div><div class="opt-row"><button type="button" class="opt-btn" data-act="feed" data-val="微">微</button><button type="button" class="opt-btn" data-act="feed" data-val="少">少</button><button type="button" class="opt-btn" data-act="feed" data-val="中">中</button><button type="button" class="opt-btn" data-act="feed" data-val="大">大</button></div></td><td class="dead-cell"><div class="dead-box"><button type="button" class="step-btn" data-act="dec">−</button><button type="button" class="count-box" data-act="reset">0</button><button type="button" class="step-btn" data-act="inc">+</button></div></td></tr><tr class="evening-row" data-shed="${id}" data-period="evening"><td class="feed-cell"><div class="watermark">晚</div><div class="opt-row"><button type="button" class="opt-btn" data-act="feed" data-val="微">微</button><button type="button" class="opt-btn" data-act="feed" data-val="少">少</button><button type="button" class="opt-btn" data-act="feed" data-val="中">中</button><button type="button" class="opt-btn" data-act="feed" data-val="大">大</button></div></td><td class="dead-cell"><div class="dead-box"><button type="button" class="step-btn" data-act="dec">−</button><button type="button" class="count-box" data-act="reset">0</button><button type="button" class="step-btn" data-act="inc">+</button></div></td></tr><tr class="sep-row" aria-hidden="true"><td class="sep-left"></td><td class="sep-right" colspan="2"></td></tr>`});tbody.innerHTML=html;document.querySelectorAll('.note-btn').forEach(btn=>bindImmediateTap(btn,()=>openNoteBox(btn.dataset.shed)))}
 function getNoteText(note){if(!note)return '';if(typeof note==='string')return note.trim();const arr=Array.isArray(note.tags)?note.tags:[],tags=FIXED_TAGS.filter(t=>arr.includes(t)),text=(note.text||'').trim();return [...tags,text].filter(Boolean).join(' ')}
-function syncNoteUI(shed){const btn=document.querySelector(`.note-btn[data-shed="${shed}"]`);if(!btn)return;btn.classList.toggle('has-note',!!getNoteText(state[shed].note))}
+function getAllNoteText(id){return {m:getNoteText(state[id].mNote),e:getNoteText(state[id].eNote)}}
+function syncNoteUI(shed){const btn=document.querySelector(`.note-btn[data-shed="${shed}"]`);if(!btn)return;const n=getAllNoteText(shed);btn.classList.toggle('has-note',!!(n.m||n.e))}
 function syncRowUI(shed,period){const tr=document.querySelector(`tr[data-shed="${shed}"][data-period="${period}"]`);if(!tr)return;const rowData=state[shed][period];tr.querySelectorAll('.opt-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.val===rowData.feed));tr.querySelector('.count-box').textContent=rowData.dead}
 function syncAllUI(){SHEDS.forEach(id=>{syncRowUI(id,'morning');syncRowUI(id,'evening');syncNoteUI(id)})}
 function updateLockUI(){const b=document.getElementById('lockBanner'),c=document.getElementById('tableCard');if(isLocked){b.style.display='block';c.classList.add('locked')}else{b.style.display='none';c.classList.remove('locked')}}
 function storageKey(d){return 'feedTableRecord_'+d}
 function normalizeNote(note){if(!note)return{tags:[],text:''};if(typeof note==='string')return{tags:[],text:note.trim()};const arr=Array.isArray(note.tags)?note.tags:[];return{tags:FIXED_TAGS.filter(t=>arr.includes(t)),text:typeof note.text==='string'?note.text:''}}
-function normalizeRecordData(loaded){const r=createEmptyState();if(loaded&&typeof loaded==='object'){SHEDS.forEach(id=>{if(loaded[id]){const m=loaded[id].morning||{},e=loaded[id].evening||{};r[id].morning={feed:typeof m.feed==='string'?m.feed:'',dead:Number(m.dead)||0};r[id].evening={feed:typeof e.feed==='string'?e.feed:'',dead:Number(e.dead)||0};r[id].note=normalizeNote(loaded[id].note)}})}return r}
+function normalizeRecordData(loaded){const r=createEmptyState();if(loaded&&typeof loaded==='object'){SHEDS.forEach(id=>{if(loaded[id]){const m=loaded[id].morning||{},e=loaded[id].evening||{};r[id].morning={feed:typeof m.feed==='string'?m.feed:'',dead:Number(m.dead)||0};r[id].evening={feed:typeof e.feed==='string'?e.feed:'',dead:Number(e.dead)||0};if(loaded[id].mNote||loaded[id].eNote){r[id].mNote=normalizeNote(loaded[id].mNote);r[id].eNote=normalizeNote(loaded[id].eNote)}else if(loaded[id].note){r[id].mNote=normalizeNote(loaded[id].note)}}})}return r}
 function readRecordByDate(d){try{const raw=localStorage.getItem(storageKey(d));if(!raw)return null;const p=JSON.parse(raw);if(p&&p.data)return{updatedAt:p.updatedAt||0,data:normalizeRecordData(p.data)};return{updatedAt:0,data:normalizeRecordData(p)}}catch(e){return null}}
 function saveState(skipCloud){if(!currentDate||isLocked)return;try{localStorage.setItem(storageKey(currentDate),JSON.stringify({updatedAt:Date.now(),data:state}))}catch(e){}if(!skipCloud)scheduleCloudSave()}
 function loadState(d){currentDate=d;const rec=readRecordByDate(d),loaded=rec?rec.data:null,updatedAt=rec?rec.updatedAt:null,now=Date.now(),todayStr=getTodayStr();let locked=false;if(updatedAt){if(now-updatedAt>H24)locked=true}else if(loaded){if(d<todayStr)locked=true}else{const end=new Date(d+'T23:59:59').getTime();if(!isNaN(end)){if(now-end>H24)locked=true}else if(d<todayStr)locked=true}isLocked=locked;updateLockUI();state=loaded?normalizeRecordData(loaded):createEmptyState();syncAllUI()}
 function changeDate(delta){saveState(true);const input=document.getElementById('dateInput'),cur=input.value||getTodayStr(),next=addDays(cur,delta);input.value=next;loadState(next)}
 function goToday(){saveState(true);const t=getTodayStr();document.getElementById('dateInput').value=t;loadState(t)}
 function bindImmediateTap(el,fn){if(!el)return;let handled=false;const h=function(e){if(e&&e.cancelable)e.preventDefault();if(handled)return;handled=true;setTimeout(()=>{handled=false},350);fn(e)};el.addEventListener('pointerdown',h,{passive:false});el.addEventListener('touchstart',h,{passive:false});el.addEventListener('mousedown',h);el.addEventListener('click',h)}
-function openNoteBox(shed){currentNoteShed=shed;document.getElementById('noteTitle').textContent=`${shed}号棚 备注`;const note=normalizeNote(state[shed].note);document.querySelectorAll('#noteBox .note-tag').forEach(btn=>btn.classList.toggle('active',note.tags.includes(btn.dataset.tag)));const input=document.getElementById('noteCustomInput');input.value=note.text||'';input.removeAttribute('readonly');const box=document.getElementById('noteBox');box.style.removeProperty('display');box.style.removeProperty('visibility');box.style.removeProperty('pointer-events');box.classList.add('show')}
-function forceCloseNoteBox(){const input=document.getElementById('noteCustomInput');if(input){try{input.blur()}catch(e){}input.setAttribute('readonly','readonly');setTimeout(()=>input.removeAttribute('readonly'),300)}if(document.activeElement&&document.activeElement.blur){try{document.activeElement.blur()}catch(e){}}const box=document.getElementById('noteBox');if(box){box.classList.remove('show');box.style.setProperty('display','none','important');box.style.setProperty('visibility','hidden','important');box.style.setProperty('pointer-events','none','important')}currentNoteShed=null}
-function saveNote(){const shed=currentNoteShed;if(shed==null){forceCloseNoteBox();return}const tags=[];document.querySelectorAll('#noteBox .note-tag.active').forEach(btn=>tags.push(btn.dataset.tag));const input=document.getElementById('noteCustomInput'),text=input?input.value.trim():'';forceCloseNoteBox();if(isLocked){toast('超过24小时，历史记录不可修改');return}if(state[shed]){state[shed].note={tags,text};syncNoteUI(shed);saveState()}toast(`${shed}号 备注已保存`)}
-function clearNote(){const shed=currentNoteShed;if(shed==null){forceCloseNoteBox();return}forceCloseNoteBox();if(isLocked){toast('超过24小时，历史记录不可修改');return}if(state[shed]){state[shed].note={tags:[],text:''};syncNoteUI(shed);saveState()}toast(`${shed}号 备注已清空`)}
+function openNoteBox(shed){currentNoteShed=shed;document.getElementById('noteTitle').textContent=`${shed}号棚 备注`;const mN=normalizeNote(state[shed].mNote),eN=normalizeNote(state[shed].eNote);document.querySelectorAll('#noteBox .note-tags[data-period="m"] .note-tag').forEach(btn=>btn.classList.toggle('active',mN.tags.includes(btn.dataset.tag)));document.querySelectorAll('#noteBox .note-tags[data-period="e"] .note-tag').forEach(btn=>btn.classList.toggle('active',eN.tags.includes(btn.dataset.tag)));document.getElementById('noteCustomInputM').value=mN.text||'';document.getElementById('noteCustomInputE').value=eN.text||'';const box=document.getElementById('noteBox');box.style.removeProperty('display');box.style.removeProperty('visibility');box.style.removeProperty('pointer-events');box.classList.add('show')}
+function forceCloseNoteBox(){['noteCustomInputM','noteCustomInputE'].forEach(id=>{const input=document.getElementById(id);if(input){try{input.blur()}catch(e){}input.setAttribute('readonly','readonly');setTimeout(()=>input.removeAttribute('readonly'),300)}});if(document.activeElement&&document.activeElement.blur){try{document.activeElement.blur()}catch(e){}}const box=document.getElementById('noteBox');if(box){box.classList.remove('show');box.style.setProperty('display','none','important');box.style.setProperty('visibility','hidden','important');box.style.setProperty('pointer-events','none','important')}currentNoteShed=null}
+function saveNote(){const shed=currentNoteShed;if(shed==null){forceCloseNoteBox();return}const mTags=[],eTags=[];document.querySelectorAll('#noteBox .note-tags[data-period="m"] .note-tag.active').forEach(btn=>mTags.push(btn.dataset.tag));document.querySelectorAll('#noteBox .note-tags[data-period="e"] .note-tag.active').forEach(btn=>eTags.push(btn.dataset.tag));const mText=document.getElementById('noteCustomInputM').value.trim(),eText=document.getElementById('noteCustomInputE').value.trim();forceCloseNoteBox();if(isLocked){toast('超过24小时，历史记录不可修改');return}if(state[shed]){state[shed].mNote={tags:mTags,text:mText};state[shed].eNote={tags:eTags,text:eText};syncNoteUI(shed);saveState()}toast(`${shed}号 备注已保存`)}
+function clearNote(){const shed=currentNoteShed;if(shed==null){forceCloseNoteBox();return}forceCloseNoteBox();if(isLocked){toast('超过24小时，历史记录不可修改');return}if(state[shed]){state[shed].mNote={tags:[],text:''};state[shed].eNote={tags:[],text:''};syncNoteUI(shed);saveState()}toast(`${shed}号 备注已清空`)}
 function hideNoteBox(){forceCloseNoteBox()}
 bindImmediateTap(document.getElementById('btnNoteClose'),hideNoteBox);
 bindImmediateTap(document.getElementById('btnNoteClear'),clearNote);
 bindImmediateTap(document.getElementById('btnNoteSave'),saveNote);
 document.querySelectorAll('#noteBox .note-tag').forEach(btn=>btn.addEventListener('click',()=>{if(isLocked){toast('超过24小时，历史记录不可修改');return}btn.classList.toggle('active')}));
 document.getElementById('noteBox').addEventListener('click',function(e){if(e.target===this)forceCloseNoteBox()});
-document.getElementById('noteCustomInput').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();saveNote()}});
+document.getElementById('noteCustomInputE').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();saveNote()}});
 
 let firstTapEl=null,firstTapTime=0;
 document.addEventListener('click',function(e){const target=e.target.closest('.opt-btn, .step-btn, .count-box');if(!target)return;e.preventDefault();if(isLocked){toast('超过24小时，历史记录不可修改');return}const now=Date.now();if(firstTapEl===target&&(now-firstTapTime)<=400){firstTapEl=null;firstTapTime=0;target.classList.remove('tap-first');handleDoubleTap(target)}else{firstTapEl=target;firstTapTime=now;target.classList.add('tap-first');setTimeout(()=>target.classList.remove('tap-first'),150)}});
@@ -234,50 +249,85 @@ function cellText(data){const feed=data.feed||'',dead=data.dead||0;if(!feed&&dea
 function feedCountText(fc){const parts=[];if(fc.微>0)parts.push(`微${fc.微}`);if(fc.少>0)parts.push(`少${fc.少}`);if(fc.中>0)parts.push(`中${fc.中}`);if(fc.大>0)parts.push(`大${fc.大}`);return parts.length?parts.join(' '):''}
 function getDateLabel(){const p=currentDate.split('-');return p.length===3?`${Number(p[1])}月${Number(p[2])}号`:currentDate}
 function dataURLToBlob(dataUrl){const arr=dataUrl.split(','),mime=arr[0].match(/:(.*?);/)[1],bstr=atob(arr[1]);let n=bstr.length,u8=new Uint8Array(n);while(n--)u8[n]=bstr.charCodeAt(n);return new Blob([u8],{type:mime})}
-function wrapCanvasText(ctx,text,maxWidth){if(!text)return [''];const out=[];let cur='';for(const ch of String(text)){const test=cur+ch;if(ctx.measureText(test).width>maxWidth&&cur){out.push(cur);cur=ch}else cur=test}if(cur)out.push(cur);return out.length?out:['']}
+
+/* 富文本折行：支持把“停料”标红 */
+function wrapRichText(ctx,text,maxWidth,baseColor,highlightWord,highlightColor){
+  if(!text)return [];
+  const tokens=[];let i=0;const word=highlightWord||'';
+  while(i<text.length){
+    if(word&&text.startsWith(word,i)){tokens.push({text:word,color:highlightColor});i+=word.length}
+    else{tokens.push({text:text[i],color:baseColor});i++}
+  }
+  const lines=[];let curLine=[];let curWidth=0;
+  for(const tk of tokens){
+    const w=ctx.measureText(tk.text).width;
+    if(curWidth+w>maxWidth&&curLine.length>0){lines.push(curLine);curLine=[];curWidth=0}
+    const last=curLine[curLine.length-1];
+    if(last&&last.color===tk.color){last.text+=tk.text}else{curLine.push({text:tk.text,color:tk.color})}
+    curWidth+=w;
+  }
+  if(curLine.length>0)lines.push(curLine);
+  return lines;
+}
+function drawRichLines(ctx,lines,x,y,lineH,font){
+  ctx.font=font;ctx.textAlign='left';ctx.textBaseline='middle';
+  const totalH=(lines.length-1)*lineH;
+  const startY=y-totalH/2;
+  lines.forEach((lineSegs,li)=>{
+    let cx=x;
+    lineSegs.forEach(seg=>{
+      ctx.fillStyle=seg.color;
+      ctx.fillText(seg.text,cx,startY+li*lineH);
+      cx+=ctx.measureText(seg.text).width;
+    });
+  });
+}
 
 function buildTableImageDataUrl(){
   const rows=[];let deadShedCount=0,uneatenTotal=0,uneatenMorning=0,uneatenEvening=0;
   const feedCount={微:0,少:0,中:0,大:0};
   SHEDS.forEach(id=>{
-    const m=state[id].morning,e=state[id].evening,noteStr=getNoteText(state[id].note);
+    const m=state[id].morning,e=state[id].evening,n=getAllNoteText(id);
     const mCell=cellText(m),eCell=cellText(e);
-    if(!mCell&&!eCell&&!noteStr)return;
-    rows.push({id,mCell,eCell,noteStr});
+    if(!mCell&&!eCell&&!n.m&&!n.e)return;
+    rows.push({id,mCell,eCell,mNote:n.m,eNote:n.e});
     if(m.dead>0||e.dead>0)deadShedCount++;
     if(m.feed){uneatenMorning++;uneatenTotal++;feedCount[m.feed]++}
     if(e.feed){uneatenEvening++;uneatenTotal++;feedCount[e.feed]++}
   });
   if(rows.length===0)return null;
 
-  const W=760,pad=16,innerW=W-pad*2;
-  const cols=[110,154,154,310];
-  const fontTitle='bold 32px "Microsoft YaHei","PingFang SC",sans-serif';
-  const fontHead='bold 24px "Microsoft YaHei","PingFang SC",sans-serif';
-  const fontShed='bold 26px "Microsoft YaHei","PingFang SC",sans-serif';
-  const fontCell='bold 26px "Microsoft YaHei","PingFang SC",sans-serif';
-  const fontNote='600 22px "Microsoft YaHei","PingFang SC",sans-serif';
-  const fontStat='bold 22px "Microsoft YaHei","PingFang SC",sans-serif';
+  const W=860,pad=14,innerW=W-pad*2;
+  const cols=[96,78,162,496];
+  const fontTitle='bold 40px "Microsoft YaHei","PingFang SC",sans-serif';
+  const fontHead='bold 27px "Microsoft YaHei","PingFang SC",sans-serif';
+  const fontShed='bold 32px "Microsoft YaHei","PingFang SC",sans-serif';
+  const fontPeriod='bold 32px "Microsoft YaHei","PingFang SC",sans-serif';
+  const fontCell='bold 30px "Microsoft YaHei","PingFang SC",sans-serif';
+  const fontNote='600 26px "Microsoft YaHei","PingFang SC",sans-serif';
+  const fontStat='bold 27px "Microsoft YaHei","PingFang SC",sans-serif';
+  const RED='#dc2626';
 
   const measCanvas=document.createElement('canvas');
   const mctx=measCanvas.getContext('2d');
   mctx.font=fontNote;
+  const lineH=35;
   const prepared=rows.map(r=>{
-    const lines=wrapCanvasText(mctx,r.noteStr,cols[3]-22);
-    const lineH=30;
-    const h=Math.max(58,lines.length*lineH+20);
-    return {...r,noteLines:lines,lineH,rowH:h};
+    const mLines=wrapRichText(mctx,r.mNote,cols[3]-20,'#1e3a8a','停料',RED);
+    const eLines=wrapRichText(mctx,r.eNote,cols[3]-20,'#7c2d12','停料',RED);
+    const mCount=Math.max(mLines.length,1),eCount=Math.max(eLines.length,1);
+    const hM=Math.max(54,mCount*lineH+18);
+    const hE=Math.max(54,eCount*lineH+18);
+    const hasStop=/停料/.test(r.mNote||'')||/停料/.test(r.eNote||'');
+    return {...r,mLines,eLines,hM,hE,hasStop,rowH:hM+hE};
   });
 
-  const titleH=64, headH=54, gap=12;
+  const titleH=72,headH=58,gap=12;
   const tableH=headH+prepared.reduce((s,r)=>s+r.rowH,0);
-
   const statsLines=[`掉苗棚数：${deadShedCount}个`, `剩料合计：${uneatenTotal>0?`${uneatenTotal}个棚（早${uneatenMorning}/晚${uneatenEvening}）`:'0'}`];
   const fcText=feedCountText(feedCount);
   if(fcText)statsLines.push(`剩料分类：${fcText}`);
-  const statLineH=34,statsPad=10;
-  const statsH=statsPad*2+statsLines.length*statLineH;
-
+  const statLineH=40,statsPad=10,statsH=statsPad*2+statsLines.length*statLineH;
   const totalH=pad+titleH+statsH+gap+tableH+pad;
 
   const dpr=Math.min(window.devicePixelRatio||2,3);
@@ -285,120 +335,83 @@ function buildTableImageDataUrl(){
   canvas.width=W*dpr;canvas.height=totalH*dpr;
   const ctx=canvas.getContext('2d');
   ctx.scale(dpr,dpr);
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,totalH);
 
-  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,totalH);
-
-  // 标题
   ctx.fillStyle='#17305b';ctx.font=fontTitle;ctx.textAlign='left';ctx.textBaseline='middle';
   ctx.fillText(`【料台记录】${getDateLabel()}`,pad,pad+titleH/2);
 
   let y=pad+titleH;
-
-  // 合计/统计放上面（标题下、表格上）
   ctx.fillStyle='#f8fafc';ctx.fillRect(pad,y,innerW,statsH);
   ctx.strokeStyle='#94a3b8';ctx.lineWidth=1.5;ctx.strokeRect(pad,y,innerW,statsH);
   ctx.fillStyle='#334155';ctx.font=fontStat;ctx.textAlign='left';ctx.textBaseline='middle';
-  statsLines.forEach((s,i)=>{
-    ctx.fillText(s,pad+16,y+statsPad+statLineH/2+i*statLineH);
-  });
+  statsLines.forEach((s,i)=>ctx.fillText(s,pad+16,y+statsPad+statLineH/2+i*statLineH));
 
   y+=statsH+gap;
   const tableTopY=y;
 
-  // 表头
-  const headCols=['棚号','早','晚','备注'];
+  const headCols=['棚号','早晚','料台/掉苗','备注'];
   ctx.fillStyle='#17305b';ctx.fillRect(pad,y,innerW,headH);
-  ctx.fillStyle='#ffffff';ctx.font=fontHead;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle='#fff';ctx.font=fontHead;ctx.textAlign='center';ctx.textBaseline='middle';
   let hx=pad;
-  for(let i=0;i<4;i++){
-    ctx.fillText(headCols[i],hx+cols[i]/2,y+headH/2);
-    hx+=cols[i];
-  }
-  // 顶部栏竖向分隔线
+  for(let i=0;i<4;i++){ctx.fillText(headCols[i],hx+cols[i]/2,y+headH/2);hx+=cols[i]}
   ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;
   let sepX=pad;
-  for(let i=0;i<3;i++){
-    sepX+=cols[i];
-    ctx.beginPath();ctx.moveTo(sepX,y);ctx.lineTo(sepX,y+headH);ctx.stroke();
-  }
+  for(let i=0;i<3;i++){sepX+=cols[i];ctx.beginPath();ctx.moveTo(sepX,y);ctx.lineTo(sepX,y+headH);ctx.stroke()}
   ctx.beginPath();ctx.moveTo(pad,y+headH);ctx.lineTo(W-pad,y+headH);ctx.stroke();
-
   y+=headH;
 
-  // 数据行
-  prepared.forEach((r,idx)=>{
-    const rh=r.rowH;
-    if(idx%2===1){ctx.fillStyle='#f8fafc';ctx.fillRect(pad,y,innerW,rh)}
-    ctx.fillStyle='#2563eb';ctx.fillRect(pad,y,cols[0],rh);
-    ctx.fillStyle='#ffffff';ctx.font=fontShed;ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.fillText(`${r.id}号`,pad+cols[0]/2,y+rh/2);
+  prepared.forEach(r=>{
+    const y0=y,hM=r.hM,hE=r.hE,totalRh=r.rowH;
+    // 早行浅蓝，晚行浅橙
+    ctx.fillStyle='#f2f8ff';ctx.fillRect(pad+cols[0],y0,innerW-cols[0],hM);
+    ctx.fillStyle='#fff7eb';ctx.fillRect(pad+cols[0],y0+hM,innerW-cols[0],hE);
+    // 棚号：有停料变红底，否则蓝底
+    ctx.fillStyle=r.hasStop?RED:'#2563eb';ctx.fillRect(pad,y0,cols[0],totalRh);
+    ctx.fillStyle='#fff';ctx.font=fontShed;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(`${r.id}号`,pad+cols[0]/2,y0+totalRh/2);
 
+    const x1=pad+cols[0],x2=x1+cols[1],x3=x2+cols[2];
+
+    // 早行
+    ctx.font=fontPeriod;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='#1d4ed8';ctx.fillText('早',x1+cols[1]/2,y0+hM/2);
+    ctx.font=fontCell;ctx.fillStyle='#1d4ed8';ctx.fillText(r.mCell||'',x2+cols[2]/2,y0+hM/2);
+    if(r.mLines.length)drawRichLines(ctx,r.mLines,x3+10,y0+hM/2,lineH,fontNote);
+
+    // 晚行
+    const yE=y0+hM;
+    ctx.font=fontPeriod;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='#c2610a';ctx.fillText('晚',x1+cols[1]/2,yE+hE/2);
+    ctx.font=fontCell;ctx.fillStyle='#c2610a';ctx.fillText(r.eCell||'',x2+cols[2]/2,yE+hE/2);
+    if(r.eLines.length)drawRichLines(ctx,r.eLines,x3+10,yE+hE/2,lineH,fontNote);
+
+    // 网格线
     ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1.5;
     let lx=pad;
-    for(let i=0;i<=4;i++){
-      ctx.beginPath();ctx.moveTo(lx,y);ctx.lineTo(lx,y+rh);ctx.stroke();
-      if(i<4)lx+=cols[i];
-    }
-    ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-pad,y);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(pad,y+rh);ctx.lineTo(W-pad,y+rh);ctx.stroke();
+    for(let i=0;i<=4;i++){ctx.beginPath();ctx.moveTo(lx,y0);ctx.lineTo(lx,y0+totalRh);ctx.stroke();if(i<4)lx+=cols[i]}
+    ctx.beginPath();ctx.moveTo(pad+cols[0],y0+hM);ctx.lineTo(W-pad,y0+hM);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(pad,y0);ctx.lineTo(W-pad,y0);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(pad,y0+totalRh);ctx.lineTo(W-pad,y0+totalRh);ctx.stroke();
 
-    ctx.font=fontCell;ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.fillStyle='#1d4ed8';ctx.fillText(r.mCell||'',pad+cols[0]+cols[1]/2,y+rh/2);
-    ctx.fillStyle='#c2610a';ctx.fillText(r.eCell||'',pad+cols[0]+cols[1]+cols[2]/2,y+rh/2);
-
-    ctx.fillStyle='#334155';ctx.font=fontNote;ctx.textAlign='left';ctx.textBaseline='middle';
-    const nx=pad+cols[0]+cols[1]+cols[2]+12;
-    const startY=y+(rh-(r.noteLines.length-1)*r.lineH)/2;
-    r.noteLines.forEach((line,li)=>{ctx.fillText(line,nx,startY+li*r.lineH)});
-    y+=rh;
+    y+=totalRh;
   });
 
-  // 表格外框
   ctx.strokeStyle='#94a3b8';ctx.lineWidth=2;
   ctx.strokeRect(pad,tableTopY,innerW,tableH);
 
   return canvas.toDataURL('image/png');
 }
 
-function openTableImage(){
-  const dataUrl=buildTableImageDataUrl();
-  if(!dataUrl){toast('暂无记录，无法生成表格');return}
-  const blob=dataURLToBlob(dataUrl);
-  if(lastTableImageUrl){try{URL.revokeObjectURL(lastTableImageUrl)}catch(e){}}
-  lastTableImageBlob=blob;
-  lastTableImageUrl=URL.createObjectURL(blob);
-  lastTableImageName=`料台记录_${getDateLabel()}.png`;
-  document.getElementById('exportImg').src=lastTableImageUrl;
-  document.getElementById('openImgTab').href=lastTableImageUrl;
-  document.getElementById('imageBox').classList.add('show');
-}
-
+function openTableImage(){const dataUrl=buildTableImageDataUrl();if(!dataUrl){toast('暂无记录，无法生成表格');return}const blob=dataURLToBlob(dataUrl);if(lastTableImageUrl){try{URL.revokeObjectURL(lastTableImageUrl)}catch(e){}}lastTableImageBlob=blob;lastTableImageUrl=URL.createObjectURL(blob);lastTableImageName=`料台记录_${getDateLabel()}.png`;document.getElementById('exportImg').src=lastTableImageUrl;document.getElementById('openImgTab').href=lastTableImageUrl;document.getElementById('imageBox').classList.add('show')}
 function hideImageBox(){document.getElementById('imageBox').classList.remove('show')}
+function downloadTableImage(){if(!lastTableImageUrl){toast('请先生成图片');return}const a=document.createElement('a');a.href=lastTableImageUrl;a.download=lastTableImageName||'料台记录.png';document.body.appendChild(a);a.click();a.remove();toast('若没保存成功，请点“新页面打开图片”长按保存')}
+async function shareTableImage(){if(!lastTableImageBlob){toast('请先生成图片');return}const file=new File([lastTableImageBlob],lastTableImageName||'料台记录.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'料台记录'});return}catch(e){}}toast('当前浏览器不支持直接分享，请点“新页面打开图片”长按保存')}
+function copyTextVersion(){hideImageBox();const text=buildText();if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(()=>toast('文字已复制')).catch(()=>openCopyBox(text))}else openCopyBox(text)}
 
-function downloadTableImage(){
-  if(!lastTableImageUrl){toast('请先生成图片');return}
-  const a=document.createElement('a');
-  a.href=lastTableImageUrl;a.download=lastTableImageName||'料台记录.png';
-  document.body.appendChild(a);a.click();a.remove();
-  toast('若没保存成功，请点“新页面打开图片”长按保存');
-}
-
-async function shareTableImage(){
-  if(!lastTableImageBlob){toast('请先生成图片');return}
-  const file=new File([lastTableImageBlob],lastTableImageName||'料台记录.png',{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){
-    try{await navigator.share({files:[file],title:'料台记录'});return}catch(e){}
-  }
-  toast('当前浏览器不支持直接分享，请点“新页面打开图片”长按保存');
-}
-
-function copyTextVersion(){
-  hideImageBox();
-  const text=buildText();
-  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(()=>toast('文字已复制')).catch(()=>openCopyBox(text))}else openCopyBox(text);
-}
-
-function buildText(){const lines=[`【料台记录】${getDateLabel()}`];let recorded=0;SHEDS.forEach(id=>{const m=state[id].morning,e=state[id].evening,noteStr=getNoteText(state[id].note),mCell=cellText(m),eCell=cellText(e);if(!mCell&&!eCell&&!noteStr)return;recorded++;lines.push(`${id}号 早:${mCell||'-'} 晚:${eCell||'-'}${noteStr?' 备注:'+noteStr:''}`)});return recorded?lines.join('\n'):'暂无记录'}
+function strEm(str){let w=0;for(const ch of str){if(/[\u4e00-\u9fa5]/.test(ch))w+=1;else w+=.5}return w}
+function padEarly(str){const target=4;const need=Math.max(0,Math.round(target-strEm(str)));return str+'　'.repeat(need)}
+function idSlot(id){return id<10?`${id}号  `:`${id}号`}
+function buildText(){const parts=currentDate.split('-'),dateLabel=parts.length===3?`${Number(parts[1])}月${Number(parts[2])}号`:currentDate,lines=[`【料台记录】${dateLabel}`];let deadShedCount=0,uneatenTotal=0,uneatenMorning=0,uneatenEvening=0,recordedSheds=0;const feedCount={微:0,少:0,中:0,大:0};SHEDS.forEach(id=>{const m=state[id].morning,e=state[id].evening,notes=getAllNoteText(id),mStr=cellText(m),eStr=cellText(e);if(!mStr&&!eStr&&!notes.m&&!notes.e)return;recordedSheds++;const idStr=idSlot(id);if(mStr&&eStr)lines.push(`${idStr}${padEarly(mStr)}　${eStr}`);else if(mStr)lines.push(`${idStr}${mStr}`);else if(eStr)lines.push(`${idStr}${padEarly('')}　${eStr}`);else lines.push(idStr);const nParts=[];if(notes.m)nParts.push(`早:${notes.m}`);if(notes.e)nParts.push(`晚:${notes.e}`);if(nParts.length)lines.push(`备注：${nParts.join('  ')}`);if(m.dead>0||e.dead>0)deadShedCount++;if(m.feed){uneatenMorning++;uneatenTotal++;feedCount[m.feed]=(feedCount[m.feed]||0)+1}if(e.feed){uneatenEvening++;uneatenTotal++;feedCount[e.feed]=(feedCount[e.feed]||0)+1}});if(recordedSheds===0){lines.push('暂无记录');return lines.join('\n')}lines.push('','【统计】',`掉苗棚数：${deadShedCount}个`);if(uneatenTotal>0){lines.push(`剩料合计：${uneatenTotal}个棚（早${uneatenMorning}/晚${uneatenEvening}）`);const fcText=feedCountText(feedCount);if(fcText)lines.push(`剩料分类：${fcText}`)}else lines.push('剩料合计：0');return lines.join('\n')}
 function openCopyBox(text){const box=document.getElementById('copyBox'),ta=document.getElementById('copyText');ta.value=text;box.classList.add('show');setTimeout(()=>{ta.focus();ta.select()},50)}
 function hideCopyBox(){document.getElementById('copyBox').classList.remove('show')}
 function copyFromBox(){const ta=document.getElementById('copyText');ta.select();try{if(document.execCommand('copy'))toast('已复制');else toast('请长按文本手动复制')}catch(e){toast('请长按文本手动复制')}}
