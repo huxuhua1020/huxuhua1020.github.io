@@ -5989,7 +5989,7 @@
     }
   },
   "2026-12-27": {
-    "updatedAt": 1798331057461,
+    "updatedAt": 1798331267068,
     "data": {
       "1": {
         "morning": {
@@ -6099,14 +6099,16 @@
       "8": {
         "morning": {
           "feed": "",
-          "dead": 0
+          "dead": 1
         },
         "evening": {
           "feed": "",
           "dead": 0
         },
         "note": {
-          "tags": [],
+          "tags": [
+            "底酸"
+          ],
           "text": ""
         }
       },
