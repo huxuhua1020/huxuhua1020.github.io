@@ -25,7 +25,9 @@ input,select,button{touch-action:manipulation}
 button{padding:9px 11px;border:0;border-radius:9px;cursor:pointer;font-size:14px;font-weight:800;user-select:none}
 button.gray{background:#e2e8f0;color:#475569}
 button.blue{background:#2563eb;color:#fff}
+button.red{background:#dc2626;color:#fff}
 button.cloud{background:#0284c7;color:#fff}
+button.undo{background:#7c3aed;color:#fff}
 .cloud-tip{display:none;font-size:13px;font-weight:800;padding:8px 10px;border-radius:10px;margin-top:8px;text-align:center;cursor:pointer}
 .summary{margin-top:10px;padding:9px 11px;background:#f8fafc;border:1px solid #e5e9f0;border-radius:10px;font-size:13px;font-weight:600;color:#475569;line-height:1.7}
 .warn{margin-top:5px;padding:6px 9px;border-radius:6px;background:#fff4e5;border:1px solid #ffd8a8;color:#b45309;font-size:13px;font-weight:800}
@@ -117,9 +119,9 @@ select.speed-sel{font-size:15px}
 </div>
 
 <div class="batch-box">
-<div class="batch-title">批量加料（按两）</div>
+<div class="batch-title">批量加 / 减（斤）</div>
 <div class="batch-grid">
-<div class="field">批量加料(两)
+<div class="field">批量数量(斤)
 <input id="batchJin" type="number" step="0.1" min="0" value="0.2">
 </div>
 <div class="field">范围
@@ -132,7 +134,8 @@ select.speed-sel{font-size:15px}
 </div>
 <div class="toolbar-actions">
 <button class="blue" onclick="applyBatch('add')">批量加上</button>
-<button class="blue" onclick="applyBatch('set')">批量设为</button>
+<button class="red" onclick="applyBatch('sub')">批量减去</button>
+<button class="undo" onclick="undoLast()">返回上一步</button>
 <button class="gray" onclick="copyYesterday()">沿用昨天</button>
 <button class="cloud" onclick="openCloudBox()">☁️ 云端</button>
 <button class="gray" onclick="clearJin()">清空斤数</button>
@@ -185,9 +188,11 @@ const SHEDS=[];for(let i=1;i<=53;i++){if(i!==29)SHEDS.push(i)}
 const DEFAULT_36=[1,2,3,4,39,41,43,45,47,49,50,51,52,53];
 const MAX_INTERVAL=60,REPO='huxuhua1020/huxuhua1020.github.io',CLOUD_PATH='data/interval_records.json',TOKEN_KEY='gh_token_huxuhua',LOCAL_PREFIX='intervalRecord_';
 let currentDate='',state=createDefaultState(),cloudTimer=null,cloudBusy=false,cloudQueued=false;
+let undoStack=[];
 
 function defaultSpeed(id){return DEFAULT_36.includes(Number(id))?'36':'43'}
 function trimNum(n){if(!isFinite(n))return '0';return String(Number(Number(n).toFixed(3)))}
+function deepClone(o){return JSON.parse(JSON.stringify(o))}
 function createDefaultState(){
 const sheds={};
 SHEDS.forEach(id=>{sheds[id]={speed:defaultSpeed(id),jin:''}});
@@ -273,29 +278,50 @@ if(overCount>0)document.getElementById('summary').innerHTML+=`<div class="warn">
 if(warnMsg)document.getElementById('summary').innerHTML+=`<div class="warn">⚠ ${warnMsg}</div>`;
 updateTotal();
 }
-function clearJin(){document.querySelectorAll('.jin').forEach(input=>input.value='');calcAll();collectStateFromUI();saveState();toast('已清空斤数')}
+
+function pushUndo(){
+collectStateFromUI();
+undoStack.push(deepClone(state));
+if(undoStack.length>20)undoStack.shift();
+}
+function undoLast(){
+if(undoStack.length===0){toast('没有可返回的步骤');return}
+const prev=undoStack.pop();
+applyStateToUI(prev,null);
+collectStateFromUI();
+saveState(true);
+toast('已返回上一步');
+}
+
+function clearJin(){
+pushUndo();
+document.querySelectorAll('.jin').forEach(input=>input.value='');
+calcAll();collectStateFromUI();saveState();toast('已清空斤数');
+}
 
 function applyBatch(mode){
-const liang=parseFloat(document.getElementById('batchJin').value);
-if(!isFinite(liang)||liang<=0){toast('请输入大于0的批量加料数');return}
-const jin=liang/10;
+const val=parseFloat(document.getElementById('batchJin').value);
+if(!isFinite(val)||val<0||(mode==='add'&&val<=0)){toast('请输入正确的批量数量');return}
 const scope=document.getElementById('batchScope').value;
+pushUndo();
 let count=0;
 document.querySelectorAll('#tbody tr').forEach(tr=>{
 const speed=getRowSpeed(tr);
 if(scope==='43'&&speed!==43)return;
 if(scope==='36'&&speed!==36)return;
 const inp=tr.querySelector('.jin');
-if(mode==='set'){
-inp.value=trimNum(jin);
-}else{
+if(mode==='add'){
 const cur=parseFloat(inp.value)||0;
-inp.value=trimNum(cur+jin);
+inp.value=trimNum(cur+val);
+}else if(mode==='sub'){
+const cur=parseFloat(inp.value)||0;
+inp.value=trimNum(Math.max(0,cur-val));
 }
 calcRow(inp);count++;
 });
 updateTotal();collectStateFromUI();saveState();calcSummary();
-toast(`${mode==='set'?'已设为':'已加上'} ${trimNum(liang)}两（${trimNum(jin)}斤），共 ${count} 个棚`);
+const word=mode==='add'?'已加上':'已减去';
+toast(`${word} ${trimNum(val)}斤，共 ${count} 个棚`);
 }
 
 function copyYesterday(){
@@ -305,6 +331,7 @@ if(!rec||!rec.data||!rec.data.sheds){toast(`昨天（${prevDate}）暂无记录`
 let hasToday=false;
 document.querySelectorAll('.jin').forEach(inp=>{if(parseFloat(inp.value)>0)hasToday=true});
 if(hasToday&&!confirm(`今天已有斤数，确定用昨天（${prevDate}）的数据覆盖吗？`))return;
+pushUndo();
 const prevSheds=rec.data.sheds;
 document.querySelectorAll('#tbody tr').forEach(tr=>{
 const id=tr.dataset.row,d=prevSheds[id];
@@ -318,7 +345,6 @@ calcAll();collectStateFromUI();saveState();
 toast(`已沿用 ${prevDate} 的数据`);
 }
 
-/* 更新表格中“昨日斤数”提示 */
 function updateYesterdayTips(prevS){
 SHEDS.forEach(id=>{
 const tip=document.getElementById('yest_'+id);
@@ -356,21 +382,12 @@ document.querySelectorAll('#tbody tr').forEach(tr=>{
 const id=tr.dataset.row;
 const todayD=(s.sheds&&s.sheds[id])?s.sheds[id]:null;
 const prevD=(prevS&&prevS.sheds&&prevS.sheds[id])?prevS.sheds[id]:null;
-let speed=defaultSpeed(id);
-let jin='';
-if(todayD){
-speed=todayD.speed==='36'?'36':'43';
-jin=todayD.jin!=null?todayD.jin:'';
-}
-/* 今天为空时，直接带入昨天斤数和档位 */
+let speed=defaultSpeed(id),jin='';
+if(todayD){speed=todayD.speed==='36'?'36':'43';jin=todayD.jin!=null?todayD.jin:''}
 const todayEmpty=(jin===''||jin==null||!(parseFloat(jin)>0));
-if(todayEmpty&&prevD){
-speed=prevD.speed==='36'?'36':'43';
-if(prevD.jin!=null&&parseFloat(prevD.jin)>0)jin=prevD.jin;
-}
+if(todayEmpty&&prevD){speed=prevD.speed==='36'?'36':'43';if(prevD.jin!=null&&parseFloat(prevD.jin)>0)jin=prevD.jin}
 const sel=tr.querySelector('.speed-sel');
-sel.value=speed;
-syncSpeedSelectStyle(sel);
+sel.value=speed;syncSpeedSelectStyle(sel);
 tr.querySelector('.jin').value=jin;
 });
 updateYesterdayTips(prevS);
@@ -389,6 +406,7 @@ function loadState(d){
 currentDate=d;
 const rec=readLocalByDate(d);
 const prevRec=readLocalByDate(addDays(d,-1));
+undoStack=[];
 applyStateToUI(rec?rec.data:null,prevRec?prevRec.data:null);
 }
 function changeDate(delta){saveState(true);const input=document.getElementById('dateInput');const cur=input.value||getTodayStr();const next=addDays(cur,delta);input.value=next;loadState(next)}
