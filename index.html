@@ -2,1024 +2,473 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no,interactive-widget=resizes-content">
 <title>投料间隔计算器</title>
 <style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; padding: 0; }
-  body {
-    padding: 8px;
-    background: linear-gradient(180deg, #eef4fb 0%, #f3f6fa 100%);
-    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-    color: #1e293b;
-    -webkit-text-size-adjust: 100%;
-    touch-action: manipulation;
-  }
-  input, select, button { touch-action: manipulation; }
-  .wrap { max-width: 560px; margin: 0 auto; }
-  .card {
-    background: #fff; border-radius: 16px; padding: 12px;
-    box-shadow: 0 4px 18px rgba(15,23,42,.08);
-    margin-bottom: 10px;
-  }
-
-  .top-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .field {
-    display: flex; flex-direction: column; gap: 4px;
-    font-size: 14px; font-weight: 800; color: #475569;
-    min-width: 0;
-  }
-  .field-date { grid-column: 1 / -1; }
-  .field input, .field select {
-    width: 100%; min-width: 0;
-    padding: 9px 10px; border: 1px solid #d5dde8; border-radius: 9px;
-    font-size: 17px; font-weight: 700; background: #fff; color: #1e293b; outline: none;
-  }
-  .field input:focus, .field select:focus {
-    border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,.18);
-  }
-  .date-input { font-size: 18px !important; padding: 10px 12px !important; }
-
-  .toolbar-actions {
-    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-    margin-top: 10px;
-  }
-  button {
-    padding: 10px 12px; border: 0; border-radius: 9px;
-    cursor: pointer; font-size: 14px; font-weight: 800;
-  }
-  button.gray { background: #e2e8f0; color: #475569; }
-  button.cloud { background: #0284c7; color: #fff; }
-
-  .cloud-tip {
-    display: none;
-    font-size: 13px; font-weight: 800;
-    padding: 8px 10px; border-radius: 10px;
-    margin-top: 8px; text-align: center;
-    cursor: pointer;
-  }
-
-  .summary {
-    margin-top: 10px; padding: 9px 11px; background: #f8fafc;
-    border: 1px solid #e5e9f0; border-radius: 10px;
-    font-size: 14px; font-weight: 600; color: #475569; line-height: 1.7;
-  }
-  .warn {
-    margin-top: 5px; padding: 6px 9px; border-radius: 6px;
-    background: #fff4e5; border: 1px solid #ffd8a8;
-    color: #b45309; font-size: 14px; font-weight: 800;
-  }
-
-  .table-card { padding: 0; overflow: hidden; }
-  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  thead th {
-    background: linear-gradient(180deg, #1e293b, #0f172a);
-    color: #fff; font-size: 16px; font-weight: 900;
-    padding: 11px 3px; letter-spacing: .5px;
-    position: sticky; top: 0; z-index: 3;
-  }
-  th:nth-child(1), td:nth-child(1) { width: 14%; }
-  th:nth-child(2), td:nth-child(2) { width: 18%; }
-  th:nth-child(3), td:nth-child(3) { width: 29%; }
-  th:nth-child(4), td:nth-child(4) { width: 39%; }
-
-  tbody td {
-    padding: 5px 2px; border-bottom: 1px solid #eef2f7;
-    text-align: center; vertical-align: middle;
-  }
-  tbody tr:nth-child(even) td { background: #f8fafc; }
-  tbody tr:last-child td { border-bottom: 0; }
-  tbody tr { scroll-margin-top: 90px; scroll-margin-bottom: 240px; }
-
-  .shed {
-    font-size: 26px; font-weight: 900; color: #1e293b;
-    font-variant-numeric: tabular-nums;
-  }
-  select.speed-sel {
-    width: 100%; max-width: 72px;
-    padding: 6px 2px; text-align: center; text-align-last: center;
-    border: 2px solid #cbd5e1; border-radius: 9px;
-    font-size: 18px; font-weight: 900; color: #0f172a;
-    background: #fff; outline: none;
-  }
-  select.speed-sel.is36 {
-    color: #b45309; border-color: #fcd9a5; background: #fffaf2;
-  }
-  select.speed-sel:focus {
-    border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,.18);
-  }
-
-  .rec {
-    font-size: 30px; font-weight: 900; color: #059669;
-    font-variant-numeric: tabular-nums; line-height: 1.1;
-  }
-  .rec.muted { color: #cbd5e1; font-size: 24px; font-weight: 700; }
-  .rec.bad { color: #dc2626; font-size: 18px; }
-  .rec.over { color: #d97706; }
-
-  input.jin {
-    width: 100% !important; height: 54px !important;
-    text-align: center;
-    font-size: 32px !important; font-weight: 900 !important;
-    padding: 2px 4px !important;
-    border: 2px solid #cbd5e1; border-radius: 10px;
-    background: #fff; color: #0f172a;
-    font-variant-numeric: tabular-nums; outline: none;
-  }
-  input.jin:focus {
-    border-color: #10b981;
-    box-shadow: 0 0 0 3px rgba(16,185,129,.22);
-    background: #f0fdf4;
-  }
-
-  .total-bar {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 10px; padding: 12px 14px;
-    background: linear-gradient(180deg, #ecfdf5, #d1fae5);
-    border-top: 1px solid #a7f3d0;
-    font-size: 18px; color: #065f46; font-weight: 900;
-  }
-  .total-bar b { font-size: 30px; color: #047857; font-variant-numeric: tabular-nums; }
-  .copy-btn {
-    padding: 13px 18px; border-radius: 12px; font-size: 18px; font-weight: 900;
-    background: linear-gradient(180deg, #16a34a, #15803d); color: #fff;
-    box-shadow: 0 4px 12px rgba(22,163,74,.32); border: 0; cursor: pointer; white-space: nowrap;
-  }
-
-  .copy-box {
-    position: fixed; inset: 0; background: rgba(15,23,42,.55);
-    display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
-  }
-  .copy-box.show { display: flex; }
-  .copy-inner { background: #fff; border-radius: 14px; padding: 14px; width: 100%; max-width: 520px; }
-  .copy-inner textarea {
-    width: 100%; height: 290px; font-size: 16px; line-height: 1.7;
-    border: 1px solid #d5dde8; border-radius: 8px; padding: 8px; resize: none;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
-  .copy-inner .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; flex-wrap: wrap; }
-  .copy-inner .row button { padding: 9px 14px; font-size: 15px; }
-  .copy-inner .row button.primary { background: #16a34a; color: #fff; }
-  .cloud-inner input {
-    width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px;
-    font-size: 15px; margin: 8px 0;
-  }
-  .cloud-tips { font-size: 13px; color: #64748b; line-height: 1.6; }
-
-  .toast {
-    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
-    background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 10px;
-    font-size: 15px; font-weight: 800; opacity: 0; pointer-events: none;
-    transition: opacity .18s; z-index: 110; white-space: nowrap;
-    max-width: 90vw; overflow: hidden; text-overflow: ellipsis;
-  }
-  .toast.show { opacity: .95; }
-
-  @media (max-width: 380px) {
-    .shed { font-size: 22px; }
-    .rec { font-size: 26px; }
-    input.jin { font-size: 28px !important; height: 48px !important; }
-    select.speed-sel { font-size: 16px; }
-    .total-bar b { font-size: 26px; }
-    .copy-btn { font-size: 16px; padding: 11px 14px; }
-  }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{padding:8px;background:linear-gradient(180deg,#eef4fb 0%,#f3f6fa 100%);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1e293b;-webkit-text-size-adjust:100%;touch-action:manipulation}
+input,select,button{touch-action:manipulation}
+.wrap{max-width:560px;margin:0 auto}
+.card{background:#fff;border-radius:16px;padding:12px;box-shadow:0 4px 18px rgba(15,23,42,.08);margin-bottom:10px}
+.field{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:800;color:#475569;min-width:0}
+.field input,.field select{width:100%;min-width:0;padding:7px 6px;border:1px solid #d5dde8;border-radius:8px;font-size:15px;font-weight:700;background:#fff;color:#1e293b;outline:none;text-align:center}
+.field input:focus,.field select:focus{border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.18)}
+.date-input{font-size:16px!important;padding:8px 9px!important;text-align:left}
+.param-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.custom-row{display:none;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.batch-box{margin-top:10px;padding:10px;border-radius:12px;background:#f8fafc;border:1px solid #e5e9f0}
+.batch-title{font-size:13px;font-weight:900;color:#334155;margin-bottom:8px}
+.batch-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.batch-grid .field input,.batch-grid .field select{text-align:left}
+.toolbar-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:9px}
+button{padding:9px 11px;border:0;border-radius:9px;cursor:pointer;font-size:14px;font-weight:800;user-select:none}
+button.gray{background:#e2e8f0;color:#475569}
+button.blue{background:#2563eb;color:#fff}
+button.cloud{background:#0284c7;color:#fff}
+.cloud-tip{display:none;font-size:13px;font-weight:800;padding:8px 10px;border-radius:10px;margin-top:8px;text-align:center;cursor:pointer}
+.summary{margin-top:10px;padding:9px 11px;background:#f8fafc;border:1px solid #e5e9f0;border-radius:10px;font-size:13px;font-weight:600;color:#475569;line-height:1.7}
+.warn{margin-top:5px;padding:6px 9px;border-radius:6px;background:#fff4e5;border:1px solid #ffd8a8;color:#b45309;font-size:13px;font-weight:800}
+.table-card{padding:0;overflow:hidden}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+thead th{background:linear-gradient(180deg,#1e293b,#0f172a);color:#fff;font-size:15px;font-weight:900;padding:10px 3px;letter-spacing:.5px;position:sticky;top:0;z-index:3}
+th:nth-child(1),td:nth-child(1){width:14%}
+th:nth-child(2),td:nth-child(2){width:18%}
+th:nth-child(3),td:nth-child(3){width:28%}
+th:nth-child(4),td:nth-child(4){width:40%}
+tbody td{padding:4px 2px;border-bottom:1px solid #eef2f7;text-align:center;vertical-align:middle}
+tbody tr:nth-child(even) td{background:#f8fafc}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{scroll-margin-top:90px;scroll-margin-bottom:240px}
+.shed{font-size:25px;font-weight:900;color:#1e293b;font-variant-numeric:tabular-nums}
+select.speed-sel{width:100%;max-width:70px;padding:5px 2px;text-align:center;text-align-last:center;border:2px solid #cbd5e1;border-radius:9px;font-size:17px;font-weight:900;color:#0f172a;background:#fff;outline:none}
+select.speed-sel.is36{color:#b45309;border-color:#fcd9a5;background:#fffaf2}
+select.speed-sel:focus{border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.18)}
+.rec{font-size:28px;font-weight:900;color:#059669;font-variant-numeric:tabular-nums;line-height:1.1}
+.rec.muted{color:#cbd5e1;font-size:22px;font-weight:700}
+.rec.bad{color:#dc2626;font-size:17px}
+.rec.over{color:#d97706}
+.jin-wrap{display:flex;flex-direction:column;align-items:center;gap:1px}
+input.jin{width:100%!important;height:46px!important;text-align:center;font-size:29px!important;font-weight:900!important;padding:1px 4px!important;border:2px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font-variant-numeric:tabular-nums;outline:none}
+input.jin:focus{border-color:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.22);background:#f0fdf4}
+.yest-tip{font-size:11px;font-weight:800;color:#64748b;line-height:1.15;min-height:14px;white-space:nowrap}
+.yest-tip.has-yest{color:#b45309}
+.total-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;background:linear-gradient(180deg,#ecfdf5,#d1fae5);border-top:1px solid #a7f3d0;font-size:17px;color:#065f46;font-weight:900}
+.total-bar b{font-size:29px;color:#047857;font-variant-numeric:tabular-nums}
+.copy-btn{padding:12px 16px;border-radius:12px;font-size:17px;font-weight:900;background:linear-gradient(180deg,#16a34a,#15803d);color:#fff;box-shadow:0 4px 12px rgba(22,163,74,.32);border:0;cursor:pointer;white-space:nowrap}
+.copy-box{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+.copy-box.show{display:flex}
+.copy-inner{background:#fff;border-radius:14px;padding:14px;width:100%;max-width:520px}
+.copy-inner textarea{width:100%;height:290px;font-size:16px;line-height:1.7;border:1px solid #d5dde8;border-radius:8px;padding:8px;resize:none;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.copy-inner .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+.copy-inner .row button{padding:9px 14px;font-size:15px}
+.copy-inner .row button.primary{background:#16a34a;color:#fff}
+.cloud-inner input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin:8px 0}
+.cloud-tips{font-size:13px;color:#64748b;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:10px;font-size:15px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .18s;z-index:200;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:.95}
+@media(max-width:380px){
+.shed{font-size:21px}
+.rec{font-size:24px}
+input.jin{font-size:25px!important;height:42px!important}
+select.speed-sel{font-size:15px}
+.total-bar b{font-size:25px}
+.copy-btn{font-size:15px;padding:10px 12px}
+.field input,.field select{font-size:14px;padding:6px 4px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
+<div class="card">
+<div class="field">日期
+<input id="dateInput" class="date-input" type="date">
+</div>
+<div class="param-row">
+<div class="field">投料时长(秒)
+<input id="pourTime" type="number" step="0.1" min="0.1" value="1" oninput="onParamChange()">
+</div>
+<div class="field">总时长
+<select id="totalSel" onchange="onTotalChange()">
+<option value="30">30分钟</option>
+<option value="45">45分钟</option>
+<option value="60">60分钟</option>
+<option value="custom">自定义</option>
+</select>
+</div>
+<div class="field">间歇模式
+<select id="modeSel" onchange="onModeChange()">
+<option value="continuous">连续工作</option>
+<option value="10-10">工作10/停10</option>
+<option value="custom">自定义</option>
+</select>
+</div>
+</div>
+<div class="custom-row" id="customRow">
+<div class="field" id="customTotalBox" style="display:none">自定义分钟
+<input id="customTotal" type="number" min="1" step="1" value="60" oninput="onParamChange()">
+</div>
+<div class="field" id="customWorkSegBox" style="display:none">每段工作(分)
+<input id="customWorkSeg" type="number" min="1" step="1" value="10" oninput="onParamChange()">
+</div>
+<div class="field" id="customRestBox" style="display:none">每段停(分)
+<input id="customRest" type="number" min="0" step="1" value="10" oninput="onParamChange()">
+</div>
+</div>
 
-  <div class="card">
-    <div class="top-grid">
-      <div class="field field-date">日期
-        <input id="dateInput" class="date-input" type="date">
-      </div>
+<div class="batch-box">
+<div class="batch-title">批量加料（按两）</div>
+<div class="batch-grid">
+<div class="field">批量加料(两)
+<input id="batchJin" type="number" step="0.1" min="0" value="0.2">
+</div>
+<div class="field">范围
+<select id="batchScope">
+<option value="all">全部棚</option>
+<option value="43">仅43g棚</option>
+<option value="36">仅36g棚</option>
+</select>
+</div>
+</div>
+<div class="toolbar-actions">
+<button class="blue" onclick="applyBatch('add')">批量加上</button>
+<button class="blue" onclick="applyBatch('set')">批量设为</button>
+<button class="gray" onclick="copyYesterday()">沿用昨天</button>
+<button class="cloud" onclick="openCloudBox()">☁️ 云端</button>
+<button class="gray" onclick="clearJin()">清空斤数</button>
+</div>
+</div>
 
-      <div class="field">投料时长(秒)
-        <input id="pourTime" type="number" step="0.1" min="0.1" value="1" oninput="onParamChange()">
-      </div>
+<div id="cloudTip" class="cloud-tip"></div>
+<div id="summary" class="summary"></div>
+</div>
 
-      <div class="field">总时长
-        <select id="totalSel" onchange="onTotalChange()">
-          <option value="30">30分钟</option>
-          <option value="45">45分钟</option>
-          <option value="60">60分钟</option>
-          <option value="custom">自定义</option>
-        </select>
-      </div>
-
-      <div class="field" id="customTotalBox" style="display:none;">自定义分钟
-        <input id="customTotal" type="number" min="1" step="1" value="60" oninput="onParamChange()">
-      </div>
-
-      <div class="field">间歇模式
-        <select id="modeSel" onchange="onModeChange()">
-          <option value="continuous">连续工作</option>
-          <option value="10-10">工作10/停10</option>
-          <option value="custom">自定义</option>
-        </select>
-      </div>
-
-      <div class="field" id="customWorkSegBox" style="display:none;">每段工作(分)
-        <input id="customWorkSeg" type="number" min="1" step="1" value="10" oninput="onParamChange()">
-      </div>
-
-      <div class="field" id="customRestBox" style="display:none;">每段停(分)
-        <input id="customRest" type="number" min="0" step="1" value="10" oninput="onParamChange()">
-      </div>
-    </div>
-
-    <div class="toolbar-actions">
-      <button class="gray" onclick="setAllSpeed('43')">全部43g</button>
-      <button class="gray" onclick="setAllSpeed('36')">全部36g</button>
-      <button class="cloud" onclick="openCloudBox()">☁️ 云端</button>
-      <button class="gray" onclick="clearJin()">清空斤数</button>
-    </div>
-
-    <div id="cloudTip" class="cloud-tip"></div>
-    <div id="summary" class="summary"></div>
-  </div>
-
-  <div class="card table-card">
-    <table>
-      <thead>
-        <tr>
-          <th>棚号</th>
-          <th>档位</th>
-          <th>间隔(秒)</th>
-          <th>斤数</th>
-        </tr>
-      </thead>
-      <tbody id="tbody"></tbody>
-    </table>
-    <div class="total-bar">
-      <span>合计：<b id="totalJin">0.0</b> 斤</span>
-      <button class="copy-btn" onclick="copyResult()">复制发微信</button>
-    </div>
-  </div>
-
+<div class="card table-card">
+<table>
+<thead><tr><th>棚号</th><th>档位</th><th>间隔(秒)</th><th>斤数</th></tr></thead>
+<tbody id="tbody"></tbody>
+</table>
+<div class="total-bar">
+<span>合计：<b id="totalJin">0.0</b> 斤</span>
+<button class="copy-btn" onclick="copyResult()">复制发微信</button>
+</div>
+</div>
 </div>
 
 <div id="copyBox" class="copy-box">
-  <div class="copy-inner">
-    <textarea id="copyText" readonly></textarea>
-    <div class="row">
-      <button class="gray" onclick="hideCopyBox()">关闭</button>
-      <button class="primary" onclick="copyFromBox()">再复制一次</button>
-    </div>
-  </div>
+<div class="copy-inner">
+<textarea id="copyText" readonly></textarea>
+<div class="row">
+<button class="gray" onclick="hideCopyBox()">关闭</button>
+<button class="primary" onclick="copyFromBox()">再复制一次</button>
+</div>
+</div>
 </div>
 
 <div id="cloudBox" class="copy-box">
-  <div class="copy-inner cloud-inner">
-    <div style="font-size:17px;font-weight:900;">☁️ 云端保存设置</div>
-    <div class="cloud-tips">
-      记录会保存到仓库 <b>huxuhua1020/huxuhua1020.github.io</b> 的 <code>data/interval_records.json</code>。<br>
-      Token 与查料台记录共用，配过一次即可。
-    </div>
-    <input id="tokenInput" type="password" placeholder="粘贴 GitHub Token">
-    <div class="row">
-      <button class="gray" onclick="hideCloudBox()">关闭</button>
-      <button class="gray" onclick="clearToken()">清除Token</button>
-      <button class="gray" onclick="cloudPull(true)">云端下载</button>
-      <button class="primary" onclick="saveToken()">保存并上传</button>
-    </div>
-  </div>
+<div class="copy-inner cloud-inner">
+<div style="font-size:17px;font-weight:900">☁️ 云端保存设置</div>
+<div class="cloud-tips">记录会按日期保存到仓库 <b>huxuhua1020/huxuhua1020.github.io</b> 的 <code>data/interval_records.json</code>。<br>Token 与查料台记录共用，配过一次即可。</div>
+<input id="tokenInput" type="password" placeholder="粘贴 GitHub Token">
+<div class="row">
+<button class="gray" onclick="hideCloudBox()">关闭</button>
+<button class="gray" onclick="clearToken()">清除Token</button>
+<button class="gray" onclick="cloudPull(true)">云端下载</button>
+<button class="primary" onclick="saveToken()">保存并上传</button>
 </div>
-
+</div>
+</div>
 <div id="toast" class="toast"></div>
 
 <script>
-const SHEDS = [];
-for (let i = 1; i <= 53; i++) { if (i !== 29) SHEDS.push(i); }
+const SHEDS=[];for(let i=1;i<=53;i++){if(i!==29)SHEDS.push(i)}
+const DEFAULT_36=[1,2,3,4,39,41,43,45,47,49,50,51,52,53];
+const MAX_INTERVAL=60,REPO='huxuhua1020/huxuhua1020.github.io',CLOUD_PATH='data/interval_records.json',TOKEN_KEY='gh_token_huxuhua',LOCAL_PREFIX='intervalRecord_';
+let currentDate='',state=createDefaultState(),cloudTimer=null,cloudBusy=false,cloudQueued=false;
 
-const MAX_INTERVAL = 60;
-const REPO = 'huxuhua1020/huxuhua1020.github.io';
-const CLOUD_PATH = 'data/interval_records.json';
-const TOKEN_KEY = 'gh_token_huxuhua';
-const LOCAL_PREFIX = 'intervalRecord_';
+function defaultSpeed(id){return DEFAULT_36.includes(Number(id))?'36':'43'}
+function trimNum(n){if(!isFinite(n))return '0';return String(Number(Number(n).toFixed(3)))}
+function createDefaultState(){
+const sheds={};
+SHEDS.forEach(id=>{sheds[id]={speed:defaultSpeed(id),jin:''}});
+return{pourTime:'1',totalSel:'30',customTotal:'60',modeSel:'continuous',customWorkSeg:'10',customRest:'10',sheds};
+}
+function fmt(n,d=2){if(!isFinite(n))return '—';return Number(n).toFixed(d)}
+function getTodayStr(){const d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${dd}`}
+function addDays(dateStr,delta){const p=String(dateStr).split('-');if(p.length!==3)return dateStr;const d=new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));d.setDate(d.getDate()+delta);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 
-let currentDate = '';
-let state = createDefaultState();
-let cloudTimer = null;
-let cloudBusy = false;
-let cloudQueued = false;
+function buildTable(){
+const tbody=document.getElementById('tbody');let html='';
+SHEDS.forEach(id=>{
+html+=`<tr data-row="${id}">
+<td class="shed">${id}</td>
+<td><select class="speed-sel" onchange="onSpeedChange(this)">
+<option value="43"${defaultSpeed(id)==='43'?' selected':''}>43g</option>
+<option value="36"${defaultSpeed(id)==='36'?' selected':''}>36g</option>
+</select></td>
+<td class="rec muted">—</td>
+<td><div class="jin-wrap"><input class="jin" type="text" inputmode="decimal" autocomplete="off" value="" oninput="onJinInput(this,event)" onfocus="onJinFocus(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();focusNextJin(this)}"><div class="yest-tip" id="yest_${id}"></div></div></td>
+</tr>`;
+});
+tbody.innerHTML=html;
+}
+function onJinFocus(el){const sy=window.scrollY,sx=window.scrollX;requestAnimationFrame(()=>{if(Math.abs(window.scrollY-sy)>2||Math.abs(window.scrollX-sx)>2)window.scrollTo(sx,sy)})}
+function focusNextJin(el){const inputs=Array.from(document.querySelectorAll('.jin')),i=inputs.indexOf(el);if(i>=0&&i<inputs.length-1){const next=inputs[i+1];try{next.focus({preventScroll:true})}catch(e){next.focus()}next.select();const tr=next.closest('tr');if(tr){setTimeout(()=>{const rect=tr.getBoundingClientRect(),vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;if(rect.top<20||rect.bottom>vh-20){const ty=window.scrollY+rect.top-vh*0.35;window.scrollTo({top:Math.max(0,ty),behavior:'smooth'})}},120)}}}
+function syncSpeedSelectStyle(sel){sel.classList.toggle('is36',sel.value==='36')}
+function onSpeedChange(sel){syncSpeedSelectStyle(sel);const tr=sel.closest('tr');calcRow(tr.querySelector('.jin'));updateTotal();collectStateFromUI();saveState();calcSummary()}
+function onJinInput(el,e){let v=el.value.replace(/[^\d.]/g,'');const parts=v.split('.');if(parts.length>2)v=parts[0]+'.'+parts.slice(1).join('');if(v!==el.value)el.value=v;calcRow(el);updateTotal();collectStateFromUI();saveState();const isInsert=e&&e.inputType&&e.inputType.indexOf('insert')===0;if(isInsert&&/^\d+\.\d$/.test(el.value))focusNextJin(el)}
 
-function createDefaultState() {
-  const sheds = {};
-  SHEDS.forEach(id => {
-    sheds[id] = { speed: '43', jin: '' };
-  });
-  return {
-    pourTime: '1',
-    totalSel: '30',
-    customTotal: '60',
-    modeSel: 'continuous',
-    customWorkSeg: '10',
-    customRest: '10',
-    sheds
-  };
+function updateCustomRowVisibility(){
+const totalCustom=document.getElementById('totalSel').value==='custom';
+const modeCustom=document.getElementById('modeSel').value==='custom';
+document.getElementById('customTotalBox').style.display=totalCustom?'flex':'none';
+document.getElementById('customWorkSegBox').style.display=modeCustom?'flex':'none';
+document.getElementById('customRestBox').style.display=modeCustom?'flex':'none';
+document.getElementById('customRow').style.display=(totalCustom||modeCustom)?'grid':'none';
+}
+function onTotalChange(){updateCustomRowVisibility();onParamChange()}
+function onModeChange(){updateCustomRowVisibility();onParamChange()}
+function onParamChange(){calcAll();collectStateFromUI();saveState()}
+
+function getRowSpeed(tr){const sel=tr.querySelector('.speed-sel');return parseFloat(sel?sel.value:'43')||43}
+function getTotalMin(){const sel=document.getElementById('totalSel');if(sel.value==='custom'){const v=parseFloat(document.getElementById('customTotal').value);return(isFinite(v)&&v>0)?v:60}return parseFloat(sel.value)||60}
+function getMode(){const sel=document.getElementById('modeSel');if(sel.value==='10-10')return{workSeg:10,restSeg:10};if(sel.value==='custom'){const w=parseFloat(document.getElementById('customWorkSeg').value),r=parseFloat(document.getElementById('customRest').value);return{workSeg:(isFinite(w)&&w>0)?w:10,restSeg:(isFinite(r)&&r>=0)?r:10}}return{workSeg:0,restSeg:0}}
+function getPourTime(){const v=parseFloat(document.getElementById('pourTime').value);return(isFinite(v)&&v>0)?v:1}
+function splitTimeline(totalMin,workSeg,restSeg){if(workSeg<=0)return{workMin:totalMin,restMin:0,segCount:1,restCount:0};let remaining=totalMin,workMin=0,restMin=0,segCount=0,restCount=0;while(remaining>1e-9){const w=Math.min(workSeg,remaining);workMin+=w;remaining-=w;segCount++;if(remaining>1e-9){const r=Math.min(restSeg,remaining);restMin+=r;remaining-=r;restCount++}}return{workMin,restMin,segCount,restCount}}
+function enforceModeLimit(){const totalMin=getTotalMin(),sel=document.getElementById('modeSel'),segBox=document.getElementById('customWorkSegBox'),restBox=document.getElementById('customRestBox');let msg='';if(sel.value==='10-10'&&totalMin<10){sel.value='continuous';updateCustomRowVisibility();msg='总时长小于10分钟，已切换为连续工作。'}else if(sel.value==='custom'){const wInput=document.getElementById('customWorkSeg');wInput.max=totalMin;const w=parseFloat(wInput.value);if(isFinite(w)&&w>totalMin){wInput.value=totalMin;msg=`每段工作时间不能超过总时长，已调整为 ${totalMin} 分钟。`}}return msg}
+
+function calcRow(el){
+const tr=el.closest('tr');
+const jin=parseFloat(tr.querySelector('.jin').value);
+const totalMin=getTotalMin(),mode=getMode(),timeline=splitTimeline(totalMin,mode.workSeg,mode.restSeg),workSec=timeline.workMin*60;
+const speed=getRowSpeed(tr),pourTime=getPourTime(),recTd=tr.querySelector('.rec');
+recTd.title='';
+if(!isFinite(jin)||jin<=0){recTd.textContent='—';recTd.className='rec muted';return{over:false}}
+const totalG=jin*500;
+const perPour=speed*pourTime;
+const times=Math.ceil(totalG/perPour);
+const totalPour=times*pourTime;
+const waits=Math.max(times-1,0);
+if(totalPour>workSec+1e-9){recTd.textContent='无法';recTd.className='rec bad';return{over:false}}
+if(waits===0){recTd.textContent='无需';recTd.className='rec';return{over:false}}
+const maxInterval=(workSec-totalPour)/waits;
+let rec=Math.floor(maxInterval+1e-9);
+if(rec<0)rec=0;
+if(rec>MAX_INTERVAL){recTd.textContent='>60';recTd.className='rec over';recTd.title='间隔超过60秒，请调大顶部“投料时长”后重新计算。';return{over:true}}
+recTd.textContent=String(rec);recTd.className='rec';return{over:false};
+}
+function calcSummary(){
+const pourTime=getPourTime(),totalMin=getTotalMin(),mode=getMode(),timeline=splitTimeline(totalMin,mode.workSeg,mode.restSeg);
+let patternText='连续';if(mode.workSeg>0)patternText=`工作${fmt(mode.workSeg,0)}/停${fmt(mode.restSeg,0)}`;
+let count43=0,count36=0;
+document.querySelectorAll('#tbody tr').forEach(tr=>{const jin=parseFloat(tr.querySelector('.jin').value);if(isFinite(jin)&&jin>0){if(getRowSpeed(tr)===36)count36++;else count43++}});
+document.getElementById('summary').innerHTML=`投料${fmt(pourTime,1)}秒/次 · 总${fmt(totalMin,0)}分钟 · ${patternText} · 工作段${fmt(timeline.workMin,0)}分钟<br>档位：43g/秒 ${count43}棚 · 36g/秒 ${count36}棚`;
+}
+function updateTotal(){let sum=0;document.querySelectorAll('.jin').forEach(inp=>{const v=parseFloat(inp.value);if(isFinite(v)&&v>0)sum+=v});document.getElementById('totalJin').textContent=fmt(sum,1)}
+function calcAll(){
+const warnMsg=enforceModeLimit();let overCount=0;
+document.querySelectorAll('#tbody tr').forEach(tr=>{const r=calcRow(tr.querySelector('.jin'));if(r&&r.over)overCount++});
+calcSummary();
+if(overCount>0)document.getElementById('summary').innerHTML+=`<div class="warn">⚠ 有 ${overCount} 个棚间隔超过60秒，请调大“投料时长”。</div>`;
+if(warnMsg)document.getElementById('summary').innerHTML+=`<div class="warn">⚠ ${warnMsg}</div>`;
+updateTotal();
+}
+function clearJin(){document.querySelectorAll('.jin').forEach(input=>input.value='');calcAll();collectStateFromUI();saveState();toast('已清空斤数')}
+
+function applyBatch(mode){
+const liang=parseFloat(document.getElementById('batchJin').value);
+if(!isFinite(liang)||liang<=0){toast('请输入大于0的批量加料数');return}
+const jin=liang/10;
+const scope=document.getElementById('batchScope').value;
+let count=0;
+document.querySelectorAll('#tbody tr').forEach(tr=>{
+const speed=getRowSpeed(tr);
+if(scope==='43'&&speed!==43)return;
+if(scope==='36'&&speed!==36)return;
+const inp=tr.querySelector('.jin');
+if(mode==='set'){
+inp.value=trimNum(jin);
+}else{
+const cur=parseFloat(inp.value)||0;
+inp.value=trimNum(cur+jin);
+}
+calcRow(inp);count++;
+});
+updateTotal();collectStateFromUI();saveState();calcSummary();
+toast(`${mode==='set'?'已设为':'已加上'} ${trimNum(liang)}两（${trimNum(jin)}斤），共 ${count} 个棚`);
 }
 
-function fmt(n, d = 2) {
-  if (!isFinite(n)) return '—';
-  return Number(n).toFixed(d);
+function copyYesterday(){
+const prevDate=addDays(currentDate,-1);
+const rec=readLocalByDate(prevDate);
+if(!rec||!rec.data||!rec.data.sheds){toast(`昨天（${prevDate}）暂无记录`);return}
+let hasToday=false;
+document.querySelectorAll('.jin').forEach(inp=>{if(parseFloat(inp.value)>0)hasToday=true});
+if(hasToday&&!confirm(`今天已有斤数，确定用昨天（${prevDate}）的数据覆盖吗？`))return;
+const prevSheds=rec.data.sheds;
+document.querySelectorAll('#tbody tr').forEach(tr=>{
+const id=tr.dataset.row,d=prevSheds[id];
+if(!d)return;
+const sel=tr.querySelector('.speed-sel');
+sel.value=d.speed==='36'?'36':'43';
+syncSpeedSelectStyle(sel);
+tr.querySelector('.jin').value=d.jin!=null?d.jin:'';
+});
+calcAll();collectStateFromUI();saveState();
+toast(`已沿用 ${prevDate} 的数据`);
 }
 
-function getTodayStr() {
-  const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${dd}`;
+/* 更新表格中“昨日斤数”提示 */
+function updateYesterdayTips(prevS){
+SHEDS.forEach(id=>{
+const tip=document.getElementById('yest_'+id);
+if(!tip)return;
+const prevJin=prevS&&prevS.sheds&&prevS.sheds[id]?prevS.sheds[id].jin:'';
+if(prevJin!=null&&String(prevJin).trim()!==''&&parseFloat(prevJin)>0){
+tip.textContent=`昨:${trimNum(prevJin)}斤`;
+tip.classList.add('has-yest');
+}else{
+tip.textContent='';
+tip.classList.remove('has-yest');
+}
+});
 }
 
-function addDays(dateStr, delta) {
-  const parts = String(dateStr).split('-');
-  if (parts.length !== 3) return dateStr;
-  const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-  d.setDate(d.getDate() + delta);
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function collectStateFromUI(){
+const sheds={};
+document.querySelectorAll('#tbody tr').forEach(tr=>{
+const id=tr.dataset.row;
+sheds[id]={speed:tr.querySelector('.speed-sel').value||defaultSpeed(id),jin:tr.querySelector('.jin').value||''};
+});
+state={pourTime:document.getElementById('pourTime').value,totalSel:document.getElementById('totalSel').value,customTotal:document.getElementById('customTotal').value,modeSel:document.getElementById('modeSel').value,customWorkSeg:document.getElementById('customWorkSeg').value,customRest:document.getElementById('customRest').value,sheds};
+}
+function applyStateToUI(s,prevS){
+if(!s)s=createDefaultState();
+document.getElementById('pourTime').value=s.pourTime!=null?s.pourTime:'1';
+document.getElementById('totalSel').value=s.totalSel||'30';
+document.getElementById('customTotal').value=s.customTotal!=null?s.customTotal:'60';
+document.getElementById('modeSel').value=s.modeSel||'continuous';
+document.getElementById('customWorkSeg').value=s.customWorkSeg!=null?s.customWorkSeg:'10';
+document.getElementById('customRest').value=s.customRest!=null?s.customRest:'10';
+updateCustomRowVisibility();
+
+document.querySelectorAll('#tbody tr').forEach(tr=>{
+const id=tr.dataset.row;
+const todayD=(s.sheds&&s.sheds[id])?s.sheds[id]:null;
+const prevD=(prevS&&prevS.sheds&&prevS.sheds[id])?prevS.sheds[id]:null;
+let speed=defaultSpeed(id);
+let jin='';
+if(todayD){
+speed=todayD.speed==='36'?'36':'43';
+jin=todayD.jin!=null?todayD.jin:'';
+}
+/* 今天为空时，直接带入昨天斤数和档位 */
+const todayEmpty=(jin===''||jin==null||!(parseFloat(jin)>0));
+if(todayEmpty&&prevD){
+speed=prevD.speed==='36'?'36':'43';
+if(prevD.jin!=null&&parseFloat(prevD.jin)>0)jin=prevD.jin;
+}
+const sel=tr.querySelector('.speed-sel');
+sel.value=speed;
+syncSpeedSelectStyle(sel);
+tr.querySelector('.jin').value=jin;
+});
+updateYesterdayTips(prevS);
+calcAll();
 }
 
-function buildTable() {
-  const tbody = document.getElementById('tbody');
-  let html = '';
-  SHEDS.forEach(id => {
-    html += `<tr data-row="${id}">
-      <td class="shed">${id}</td>
-      <td>
-        <select class="speed-sel" onchange="onSpeedChange(this)">
-          <option value="43" selected>43g</option>
-          <option value="36">36g</option>
-        </select>
-      </td>
-      <td class="rec muted">—</td>
-      <td><input class="jin" type="text" inputmode="decimal" autocomplete="off"
-        oninput="onJinInput(this, event)"
-        onfocus="onJinFocus(this)"
-        onkeydown="if(event.key==='Enter'){event.preventDefault();focusNextJin(this);}"></td>
-    </tr>`;
-  });
-  tbody.innerHTML = html;
+function storageKey(d){return LOCAL_PREFIX+d}
+function readLocalByDate(d){try{const raw=localStorage.getItem(storageKey(d));if(!raw)return null;const p=JSON.parse(raw);if(p&&p.data)return p;return{updatedAt:0,data:p}}catch(e){return null}}
+function saveState(skipCloud){
+if(!currentDate)return;
+collectStateFromUI();
+try{localStorage.setItem(storageKey(currentDate),JSON.stringify({updatedAt:Date.now(),data:state}))}catch(e){}
+if(!skipCloud)scheduleCloudSave();
 }
-
-function onJinFocus(el) {
-  const scrollY = window.scrollY;
-  const scrollX = window.scrollX;
-  requestAnimationFrame(() => {
-    if (Math.abs(window.scrollY - scrollY) > 2 || Math.abs(window.scrollX - scrollX) > 2) {
-      window.scrollTo(scrollX, scrollY);
-    }
-  });
+function loadState(d){
+currentDate=d;
+const rec=readLocalByDate(d);
+const prevRec=readLocalByDate(addDays(d,-1));
+applyStateToUI(rec?rec.data:null,prevRec?prevRec.data:null);
 }
+function changeDate(delta){saveState(true);const input=document.getElementById('dateInput');const cur=input.value||getTodayStr();const next=addDays(cur,delta);input.value=next;loadState(next)}
+function goToday(){saveState(true);const t=getTodayStr();document.getElementById('dateInput').value=t;loadState(t)}
 
-function focusNextJin(el) {
-  const inputs = Array.from(document.querySelectorAll('.jin'));
-  const i = inputs.indexOf(el);
-  if (i >= 0 && i < inputs.length - 1) {
-    const next = inputs[i + 1];
-    try { next.focus({ preventScroll: true }); } catch (e) { next.focus(); }
-    next.select();
-    const tr = next.closest('tr');
-    if (tr) {
-      setTimeout(() => {
-        const rect = tr.getBoundingClientRect();
-        const viewH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
-        if (rect.top < 20 || rect.bottom > viewH - 20) {
-          const targetY = window.scrollY + rect.top - viewH * 0.35;
-          window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
-        }
-      }, 120);
-    }
-  }
+function buildText(){
+const date=document.getElementById('dateInput').value||'';
+const shortDate=date.length>=10?`${Number(date.slice(5,7))}月${Number(date.slice(8,10))}号`:(date||'未填');
+const pourTime=getPourTime(),totalMin=getTotalMin(),mode=getMode();
+let pattern='连续';if(mode.workSeg>0)pattern=`工作${fmt(mode.workSeg,0)}停${fmt(mode.restSeg,0)}`;
+const lines=[];lines.push(`${shortDate} 投${fmt(pourTime,1)}秒 总${fmt(totalMin,0)}分 ${pattern}`);
+let sum=0;
+document.querySelectorAll('#tbody tr').forEach(tr=>{
+const id=tr.dataset.row,jin=parseFloat(tr.querySelector('.jin').value),rec=tr.querySelector('.rec').textContent;
+if(isFinite(jin)&&jin>0){sum+=jin;lines.push(`${id}号 ${rec}秒 ${jin}斤`)}
+});
+lines.push(`合计 ${fmt(sum,1)}斤`);
+return lines.join('\n');
 }
+function copyResult(){const text=buildText();if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(()=>toast('已复制，去微信粘贴')).catch(()=>openCopyBox(text))}else openCopyBox(text)}
+function openCopyBox(text){const box=document.getElementById('copyBox'),ta=document.getElementById('copyText');ta.value=text;box.classList.add('show');setTimeout(()=>{ta.focus();ta.select()},50)}
+function hideCopyBox(){document.getElementById('copyBox').classList.remove('show')}
+function copyFromBox(){const ta=document.getElementById('copyText');ta.select();try{if(document.execCommand('copy'))toast('已复制');else toast('请长按文本手动复制')}catch(e){toast('请长按文本手动复制')}}
 
-function syncSpeedSelectStyle(sel) {
-  sel.classList.toggle('is36', sel.value === '36');
+function getToken(){return localStorage.getItem(TOKEN_KEY)||''}
+function updateCloudTip(){
+const el=document.getElementById('cloudTip');if(!el)return;
+if(getToken()){el.textContent='☁️ 云端已配置：修改后会自动保存到网站';el.style.color='#0369a1';el.style.background='#e0f2fe';el.style.border='1px solid #bae6fd'}
+else{el.textContent='☁️ 未配置云端：记录只存本机，点这里配置';el.style.color='#b45309';el.style.background='#fff7ed';el.style.border='1px solid #fed7aa'}
+el.style.display='block';el.onclick=openCloudBox;
 }
-
-function onSpeedChange(sel) {
-  syncSpeedSelectStyle(sel);
-  const tr = sel.closest('tr');
-  calcRow(tr.querySelector('.jin'));
-  updateTotal();
-  collectStateFromUI();
-  saveState();
-  calcSummary();
+function openCloudBox(){document.getElementById('tokenInput').value=getToken();document.getElementById('cloudBox').classList.add('show')}
+function hideCloudBox(){document.getElementById('cloudBox').classList.remove('show')}
+function saveToken(){const v=document.getElementById('tokenInput').value.trim();if(!v){toast('请填写 Token');return}localStorage.setItem(TOKEN_KEY,v);hideCloudBox();updateCloudTip();toast('Token 已保存，开始上传…');cloudPush(true)}
+function clearToken(){localStorage.removeItem(TOKEN_KEY);updateCloudTip();toast('已清除云端 Token')}
+function encodeBase64(s){return btoa(unescape(encodeURIComponent(s)))}
+function decodeBase64(b){return decodeURIComponent(escape(atob(String(b||'').replace(/\s/g,''))))}
+function apiHeaders(){return{Authorization:'Bearer '+getToken(),Accept:'application/vnd.github+json'}}
+function collectLocalAll(){const out={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(LOCAL_PREFIX)===0){const date=k.slice(LOCAL_PREFIX.length);try{const obj=JSON.parse(localStorage.getItem(k));if(obj&&obj.data)out[date]=obj;else if(obj)out[date]={updatedAt:0,data:obj}}catch(e){}}}return out}
+function mergeRemoteIntoLocal(remote){if(!remote||typeof remote!=='object')return;Object.keys(remote).forEach(date=>{const r=remote[date];if(!r||!r.data)return;let local=null;try{local=JSON.parse(localStorage.getItem(storageKey(date))||'null')}catch(e){}if(!local||!local.updatedAt||(r.updatedAt||0)>(local.updatedAt||0)){try{localStorage.setItem(storageKey(date),JSON.stringify({updatedAt:r.updatedAt||Date.now(),data:r.data}))}catch(e){}}})}
+async function cloudPull(showToast){
+const token=getToken();if(!token){if(showToast)toast('请先配置云端 Token');return}
+try{
+const res=await fetch(`https://api.github.com/repos/${REPO}/contents/${CLOUD_PATH}?t=${Date.now()}`,{headers:apiHeaders()});
+if(res.status===404){if(showToast)toast('云端暂无记录');return}
+if(!res.ok){const err=await res.json().catch(()=>({}));throw new Error(err.message||('HTTP '+res.status))}
+const json=await res.json(),text=decodeBase64(json.content||''),remote=JSON.parse(text||'{}');
+mergeRemoteIntoLocal(remote);loadState(currentDate);
+if(showToast)toast('已从云端下载并合并');
+}catch(e){if(showToast)toast('云端读取失败：'+e.message)}
 }
-
-function setAllSpeed(val) {
-  document.querySelectorAll('.speed-sel').forEach(sel => {
-    sel.value = val;
-    syncSpeedSelectStyle(sel);
-  });
-  calcAll();
-  collectStateFromUI();
-  saveState();
-  toast(`全部档位已设为 ${val}g`);
+async function cloudPush(showToast){
+const token=getToken();if(!token){if(showToast)toast('请先配置云端 Token');return}
+if(cloudBusy){cloudQueued=true;return}cloudBusy=true;
+try{
+let remote={},sha=null;
+const getRes=await fetch(`https://api.github.com/repos/${REPO}/contents/${CLOUD_PATH}?t=${Date.now()}`,{headers:apiHeaders()});
+if(getRes.ok){const j=await getRes.json();sha=j.sha;try{remote=JSON.parse(decodeBase64(j.content||'')||'{}')}catch(e){remote={}}}
+else if(getRes.status!==404){const err=await getRes.json().catch(()=>({}));throw new Error(err.message||('HTTP '+getRes.status))}
+const local=collectLocalAll();
+Object.keys(local).forEach(date=>{const l=local[date],r=remote[date];if(!r||(l.updatedAt||0)>=(r.updatedAt||0))remote[date]=l});
+const body={message:'update interval records '+new Date().toISOString(),content:encodeBase64(JSON.stringify(remote,null,2))};
+if(sha)body.sha=sha;
+const putRes=await fetch(`https://api.github.com/repos/${REPO}/contents/${CLOUD_PATH}`,{method:'PUT',headers:{...apiHeaders(),'Content-Type':'application/json'},body:JSON.stringify(body)});
+if(!putRes.ok){const err=await putRes.json().catch(()=>({}));throw new Error(err.message||('HTTP '+putRes.status))}
+if(showToast)toast('已保存到网站');
+}catch(e){if(showToast)toast('云端保存失败：'+e.message)}
+finally{cloudBusy=false;if(cloudQueued){cloudQueued=false;setTimeout(()=>cloudPush(false),800)}}
 }
+function scheduleCloudSave(){if(!getToken())return;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>{cloudPush(false)},2500)}
 
-function onJinInput(el, e) {
-  let v = el.value.replace(/[^\d.]/g, '');
-  const parts = v.split('.');
-  if (parts.length > 2) v = parts[0] + '.' + parts.slice(1).join('');
-  if (v !== el.value) el.value = v;
+let toastTimer;function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2200)}
 
-  calcRow(el);
-  updateTotal();
-  collectStateFromUI();
-  saveState();
-
-  const isInsert = e && e.inputType && e.inputType.indexOf('insert') === 0;
-  if (isInsert && /^\d+\.\d$/.test(el.value)) {
-    focusNextJin(el);
-  }
+function init(){
+const dateInput=document.getElementById('dateInput'),today=getTodayStr();
+dateInput.value=today;
+buildTable();loadState(today);updateCloudTip();
+dateInput.addEventListener('change',function(){saveState(true);const newDate=this.value||today;loadState(newDate)});
+if(getToken())cloudPull(false);
 }
-
-function onTotalChange() {
-  const sel = document.getElementById('totalSel');
-  document.getElementById('customTotalBox').style.display =
-    sel.value === 'custom' ? 'flex' : 'none';
-  onParamChange();
-}
-
-function onModeChange() {
-  const sel = document.getElementById('modeSel');
-  const isCustom = sel.value === 'custom';
-  document.getElementById('customWorkSegBox').style.display = isCustom ? 'flex' : 'none';
-  document.getElementById('customRestBox').style.display = isCustom ? 'flex' : 'none';
-  onParamChange();
-}
-
-function onParamChange() {
-  calcAll();
-  collectStateFromUI();
-  saveState();
-}
-
-function getRowSpeed(tr) {
-  const sel = tr.querySelector('.speed-sel');
-  return parseFloat(sel ? sel.value : '43') || 43;
-}
-
-function getTotalMin() {
-  const sel = document.getElementById('totalSel');
-  if (sel.value === 'custom') {
-    const v = parseFloat(document.getElementById('customTotal').value);
-    return (isFinite(v) && v > 0) ? v : 60;
-  }
-  return parseFloat(sel.value) || 60;
-}
-
-function getMode() {
-  const sel = document.getElementById('modeSel');
-  if (sel.value === '10-10') return { workSeg: 10, restSeg: 10 };
-  if (sel.value === 'custom') {
-    const w = parseFloat(document.getElementById('customWorkSeg').value);
-    const r = parseFloat(document.getElementById('customRest').value);
-    return {
-      workSeg: (isFinite(w) && w > 0) ? w : 10,
-      restSeg: (isFinite(r) && r >= 0) ? r : 10
-    };
-  }
-  return { workSeg: 0, restSeg: 0 };
-}
-
-function getPourTime() {
-  const v = parseFloat(document.getElementById('pourTime').value);
-  return (isFinite(v) && v > 0) ? v : 1;
-}
-
-function splitTimeline(totalMin, workSeg, restSeg) {
-  if (workSeg <= 0) return { workMin: totalMin, restMin: 0, segCount: 1, restCount: 0 };
-  let remaining = totalMin, workMin = 0, restMin = 0, segCount = 0, restCount = 0;
-  while (remaining > 1e-9) {
-    const w = Math.min(workSeg, remaining);
-    workMin += w; remaining -= w; segCount++;
-    if (remaining > 1e-9) {
-      const r = Math.min(restSeg, remaining);
-      restMin += r; remaining -= r; restCount++;
-    }
-  }
-  return { workMin, restMin, segCount, restCount };
-}
-
-function enforceModeLimit() {
-  const totalMin = getTotalMin();
-  const sel = document.getElementById('modeSel');
-  const segBox = document.getElementById('customWorkSegBox');
-  const restBox = document.getElementById('customRestBox');
-  let msg = '';
-  if (sel.value === '10-10' && totalMin < 10) {
-    sel.value = 'continuous';
-    segBox.style.display = 'none';
-    restBox.style.display = 'none';
-    msg = '总时长小于10分钟，已切换为连续工作。';
-  } else if (sel.value === 'custom') {
-    const wInput = document.getElementById('customWorkSeg');
-    wInput.max = totalMin;
-    const w = parseFloat(wInput.value);
-    if (isFinite(w) && w > totalMin) {
-      wInput.value = totalMin;
-      msg = `每段工作时间不能超过总时长，已调整为 ${totalMin} 分钟。`;
-    }
-  }
-  return msg;
-}
-
-function calcRow(el) {
-  const tr = el.closest('tr');
-  const jin = parseFloat(tr.querySelector('.jin').value);
-  const totalMin = getTotalMin();
-  const mode = getMode();
-  const timeline = splitTimeline(totalMin, mode.workSeg, mode.restSeg);
-  const workSec = timeline.workMin * 60;
-
-  const speed = getRowSpeed(tr);
-  const pourTime = getPourTime();
-  const recTd = tr.querySelector('.rec');
-  recTd.title = '';
-
-  if (!isFinite(jin) || jin <= 0) {
-    recTd.textContent = '—';
-    recTd.className = 'rec muted';
-    return { over: false };
-  }
-
-  const totalG = jin * 500;
-  const perPour = speed * pourTime;
-  const times = Math.ceil(totalG / perPour);
-  const totalPour = times * pourTime;
-  const waits = Math.max(times - 1, 0);
-
-  if (totalPour > workSec + 1e-9) {
-    recTd.textContent = '无法';
-    recTd.className = 'rec bad';
-    return { over: false };
-  }
-
-  if (waits === 0) {
-    recTd.textContent = '无需';
-    recTd.className = 'rec';
-    return { over: false };
-  }
-
-  const maxInterval = (workSec - totalPour) / waits;
-  let rec = Math.floor(maxInterval + 1e-9);
-  if (rec < 0) rec = 0;
-
-  if (rec > MAX_INTERVAL) {
-    recTd.textContent = '>60';
-    recTd.className = 'rec over';
-    recTd.title = '间隔超过60秒，请调大顶部“投料时长”后重新计算。';
-    return { over: true };
-  }
-
-  recTd.textContent = String(rec);
-  recTd.className = 'rec';
-  return { over: false };
-}
-
-function calcSummary() {
-  const pourTime = getPourTime();
-  const totalMin = getTotalMin();
-  const mode = getMode();
-  const timeline = splitTimeline(totalMin, mode.workSeg, mode.restSeg);
-
-  let patternText = '连续';
-  if (mode.workSeg > 0) patternText = `工作${fmt(mode.workSeg,0)}/停${fmt(mode.restSeg,0)}`;
-
-  let count43 = 0, count36 = 0;
-  document.querySelectorAll('#tbody tr').forEach(tr => {
-    const jin = parseFloat(tr.querySelector('.jin').value);
-    if (isFinite(jin) && jin > 0) {
-      if (getRowSpeed(tr) === 36) count36++;
-      else count43++;
-    }
-  });
-
-  let html =
-    `投料${fmt(pourTime, 1)}秒/次 · 总${fmt(totalMin, 0)}分钟 · ${patternText} · 工作段${fmt(timeline.workMin, 0)}分钟<br>` +
-    `档位：43g/秒 ${count43}棚 · 36g/秒 ${count36}棚`;
-
-  document.getElementById('summary').innerHTML = html;
-}
-
-function updateTotal() {
-  let sum = 0;
-  document.querySelectorAll('.jin').forEach(inp => {
-    const v = parseFloat(inp.value);
-    if (isFinite(v) && v > 0) sum += v;
-  });
-  document.getElementById('totalJin').textContent = fmt(sum, 1);
-}
-
-function calcAll() {
-  const warnMsg = enforceModeLimit();
-  let overCount = 0;
-  document.querySelectorAll('#tbody tr').forEach(tr => {
-    const r = calcRow(tr.querySelector('.jin'));
-    if (r && r.over) overCount++;
-  });
-  calcSummary();
-  if (overCount > 0) {
-    document.getElementById('summary').innerHTML +=
-      `<div class="warn">⚠ 有 ${overCount} 个棚间隔超过60秒，请调大“投料时长”。</div>`;
-  }
-  if (warnMsg) {
-    document.getElementById('summary').innerHTML +=
-      `<div class="warn">⚠ ${warnMsg}</div>`;
-  }
-  updateTotal();
-}
-
-function clearJin() {
-  document.querySelectorAll('.jin').forEach(input => input.value = '');
-  calcAll();
-  collectStateFromUI();
-  saveState();
-  toast('已清空斤数');
-}
-
-/* ===== 收集/还原页面状态 ===== */
-function collectStateFromUI() {
-  const sheds = {};
-  document.querySelectorAll('#tbody tr').forEach(tr => {
-    const id = tr.dataset.row;
-    const speed = tr.querySelector('.speed-sel').value || '43';
-    const jin = tr.querySelector('.jin').value || '';
-    sheds[id] = { speed, jin };
-  });
-  state = {
-    pourTime: document.getElementById('pourTime').value,
-    totalSel: document.getElementById('totalSel').value,
-    customTotal: document.getElementById('customTotal').value,
-    modeSel: document.getElementById('modeSel').value,
-    customWorkSeg: document.getElementById('customWorkSeg').value,
-    customRest: document.getElementById('customRest').value,
-    sheds
-  };
-}
-
-function applyStateToUI(s) {
-  if (!s) s = createDefaultState();
-  document.getElementById('pourTime').value = s.pourTime != null ? s.pourTime : '1';
-  document.getElementById('totalSel').value = s.totalSel || '30';
-  document.getElementById('customTotal').value = s.customTotal != null ? s.customTotal : '60';
-  document.getElementById('modeSel').value = s.modeSel || 'continuous';
-  document.getElementById('customWorkSeg').value = s.customWorkSeg != null ? s.customWorkSeg : '10';
-  document.getElementById('customRest').value = s.customRest != null ? s.customRest : '10';
-
-  document.getElementById('customTotalBox').style.display =
-    document.getElementById('totalSel').value === 'custom' ? 'flex' : 'none';
-  const isCustom = document.getElementById('modeSel').value === 'custom';
-  document.getElementById('customWorkSegBox').style.display = isCustom ? 'flex' : 'none';
-  document.getElementById('customRestBox').style.display = isCustom ? 'flex' : 'none';
-
-  document.querySelectorAll('#tbody tr').forEach(tr => {
-    const id = tr.dataset.row;
-    const d = (s.sheds && s.sheds[id]) ? s.sheds[id] : { speed: '43', jin: '' };
-    const sel = tr.querySelector('.speed-sel');
-    sel.value = d.speed === '36' ? '36' : '43';
-    syncSpeedSelectStyle(sel);
-    tr.querySelector('.jin').value = d.jin || '';
-  });
-
-  calcAll();
-}
-
-/* ===== 本地 + 云端保存 ===== */
-function storageKey(dateStr) { return LOCAL_PREFIX + dateStr; }
-
-function readLocalByDate(dateStr) {
-  try {
-    const raw = localStorage.getItem(storageKey(dateStr));
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (parsed && parsed.data) return parsed;
-    return { updatedAt: 0, data: parsed };
-  } catch (e) {
-    return null;
-  }
-}
-
-function saveState(skipCloud) {
-  if (!currentDate) return;
-  collectStateFromUI();
-  try {
-    localStorage.setItem(storageKey(currentDate), JSON.stringify({
-      updatedAt: Date.now(),
-      data: state
-    }));
-  } catch (e) {}
-  if (!skipCloud) scheduleCloudSave();
-}
-
-function loadState(dateStr) {
-  currentDate = dateStr;
-  const rec = readLocalByDate(dateStr);
-  applyStateToUI(rec ? rec.data : null);
-}
-
-function changeDate(delta) {
-  saveState(true);
-  const dateInput = document.getElementById('dateInput');
-  const cur = dateInput.value || getTodayStr();
-  const nextStr = addDays(cur, delta);
-  dateInput.value = nextStr;
-  loadState(nextStr);
-}
-
-function goToday() {
-  saveState(true);
-  const today = getTodayStr();
-  document.getElementById('dateInput').value = today;
-  loadState(today);
-}
-
-/* ===== 复制发微信：去掉档位，短格式不折行 ===== */
-function buildText() {
-  const date = document.getElementById('dateInput').value || '';
-  const shortDate = date.length >= 10 ? `${Number(date.slice(5,7))}月${Number(date.slice(8,10))}号` : (date || '未填');
-  const pourTime = getPourTime();
-  const totalMin = getTotalMin();
-  const mode = getMode();
-
-  let pattern = '连续';
-  if (mode.workSeg > 0) pattern = `工作${fmt(mode.workSeg,0)}停${fmt(mode.restSeg,0)}`;
-
-  const lines = [];
-  lines.push(`${shortDate} 投${fmt(pourTime,1)}秒 总${fmt(totalMin,0)}分 ${pattern}`);
-
-  let sum = 0;
-  document.querySelectorAll('#tbody tr').forEach(tr => {
-    const id = tr.dataset.row;
-    const jin = parseFloat(tr.querySelector('.jin').value);
-    const rec = tr.querySelector('.rec').textContent;
-    if (isFinite(jin) && jin > 0) {
-      sum += jin;
-      lines.push(`${id}号 ${rec}秒 ${jin}斤`);
-    }
-  });
-
-  lines.push(`合计 ${fmt(sum,1)}斤`);
-  return lines.join('\n');
-}
-
-function copyResult() {
-  const text = buildText();
-  if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(text)
-      .then(() => toast('已复制，去微信粘贴'))
-      .catch(() => openCopyBox(text));
-  } else {
-    openCopyBox(text);
-  }
-}
-
-function openCopyBox(text) {
-  const box = document.getElementById('copyBox');
-  const ta = document.getElementById('copyText');
-  ta.value = text;
-  box.classList.add('show');
-  setTimeout(() => { ta.focus(); ta.select(); }, 50);
-}
-function hideCopyBox() { document.getElementById('copyBox').classList.remove('show'); }
-function copyFromBox() {
-  const ta = document.getElementById('copyText');
-  ta.select();
-  try {
-    if (document.execCommand('copy')) toast('已复制');
-    else toast('请长按文本手动复制');
-  } catch (e) { toast('请长按文本手动复制'); }
-}
-
-/* ===== 云端同步 ===== */
-function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
-
-function updateCloudTip() {
-  const el = document.getElementById('cloudTip');
-  if (!el) return;
-  if (getToken()) {
-    el.textContent = '☁️ 云端已配置：修改后会自动保存到网站';
-    el.style.color = '#0369a1';
-    el.style.background = '#e0f2fe';
-    el.style.border = '1px solid #bae6fd';
-  } else {
-    el.textContent = '☁️ 未配置云端：记录只存本机，点这里配置';
-    el.style.color = '#b45309';
-    el.style.background = '#fff7ed';
-    el.style.border = '1px solid #fed7aa';
-  }
-  el.style.display = 'block';
-  el.onclick = openCloudBox;
-}
-
-function openCloudBox() {
-  document.getElementById('tokenInput').value = getToken();
-  document.getElementById('cloudBox').classList.add('show');
-}
-function hideCloudBox() {
-  document.getElementById('cloudBox').classList.remove('show');
-}
-
-function saveToken() {
-  const v = document.getElementById('tokenInput').value.trim();
-  if (!v) { toast('请填写 Token'); return; }
-  localStorage.setItem(TOKEN_KEY, v);
-  hideCloudBox();
-  updateCloudTip();
-  toast('Token 已保存，开始上传…');
-  cloudPush(true);
-}
-
-function clearToken() {
-  localStorage.removeItem(TOKEN_KEY);
-  updateCloudTip();
-  toast('已清除云端 Token');
-}
-
-function encodeBase64(str) {
-  return btoa(unescape(encodeURIComponent(str)));
-}
-function decodeBase64(b64) {
-  return decodeURIComponent(escape(atob(String(b64 || '').replace(/\s/g, ''))));
-}
-
-function apiHeaders() {
-  return {
-    'Authorization': 'Bearer ' + getToken(),
-    'Accept': 'application/vnd.github+json'
-  };
-}
-
-function collectLocalAll() {
-  const out = {};
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i);
-    if (k && k.indexOf(LOCAL_PREFIX) === 0) {
-      const date = k.slice(LOCAL_PREFIX.length);
-      try {
-        const obj = JSON.parse(localStorage.getItem(k));
-        if (obj && obj.data) out[date] = obj;
-        else if (obj) out[date] = { updatedAt: 0, data: obj };
-      } catch (e) {}
-    }
-  }
-  return out;
-}
-
-function mergeRemoteIntoLocal(remote) {
-  if (!remote || typeof remote !== 'object') return;
-  Object.keys(remote).forEach(date => {
-    const r = remote[date];
-    if (!r || !r.data) return;
-    let local = null;
-    try { local = JSON.parse(localStorage.getItem(storageKey(date)) || 'null'); } catch (e) {}
-    if (!local || !local.updatedAt || (r.updatedAt || 0) > (local.updatedAt || 0)) {
-      try {
-        localStorage.setItem(storageKey(date), JSON.stringify({
-          updatedAt: r.updatedAt || Date.now(),
-          data: r.data
-        }));
-      } catch (e) {}
-    }
-  });
-}
-
-async function cloudPull(showToast) {
-  const token = getToken();
-  if (!token) { if (showToast) toast('请先配置云端 Token'); return; }
-
-  try {
-    const res = await fetch(
-      `https://api.github.com/repos/${REPO}/contents/${CLOUD_PATH}?t=${Date.now()}`,
-      { headers: apiHeaders() }
-    );
-
-    if (res.status === 404) {
-      if (showToast) toast('云端暂无记录');
-      return;
-    }
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || ('HTTP ' + res.status));
-    }
-
-    const json = await res.json();
-    const text = decodeBase64(json.content || '');
-    const remote = JSON.parse(text || '{}');
-
-    mergeRemoteIntoLocal(remote);
-    loadState(currentDate);
-    if (showToast) toast('已从云端下载并合并');
-  } catch (e) {
-    if (showToast) toast('云端读取失败：' + e.message);
-  }
-}
-
-async function cloudPush(showToast) {
-  const token = getToken();
-  if (!token) { if (showToast) toast('请先配置云端 Token'); return; }
-  if (cloudBusy) { cloudQueued = true; return; }
-
-  cloudBusy = true;
-  try {
-    let remote = {};
-    let sha = null;
-
-    const getRes = await fetch(
-      `https://api.github.com/repos/${REPO}/contents/${CLOUD_PATH}?t=${Date.now()}`,
-      { headers: apiHeaders() }
-    );
-
-    if (getRes.ok) {
-      const j = await getRes.json();
-      sha = j.sha;
-      try { remote = JSON.parse(decodeBase64(j.content || '') || '{}'); } catch (e) { remote = {}; }
-    } else if (getRes.status !== 404) {
-      const err = await getRes.json().catch(() => ({}));
-      throw new Error(err.message || ('HTTP ' + getRes.status));
-    }
-
-    const local = collectLocalAll();
-    Object.keys(local).forEach(date => {
-      const l = local[date];
-      const r = remote[date];
-      if (!r || (l.updatedAt || 0) >= (r.updatedAt || 0)) {
-        remote[date] = l;
-      }
-    });
-
-    const body = {
-      message: 'update interval records ' + new Date().toISOString(),
-      content: encodeBase64(JSON.stringify(remote, null, 2))
-    };
-    if (sha) body.sha = sha;
-
-    const putRes = await fetch(
-      `https://api.github.com/repos/${REPO}/contents/${CLOUD_PATH}`,
-      {
-        method: 'PUT',
-        headers: { ...apiHeaders(), 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      }
-    );
-
-    if (!putRes.ok) {
-      const err = await putRes.json().catch(() => ({}));
-      throw new Error(err.message || ('HTTP ' + putRes.status));
-    }
-
-    if (showToast) toast('已保存到网站');
-  } catch (e) {
-    if (showToast) toast('云端保存失败：' + e.message);
-  } finally {
-    cloudBusy = false;
-    if (cloudQueued) {
-      cloudQueued = false;
-      setTimeout(() => cloudPush(false), 800);
-    }
-  }
-}
-
-function scheduleCloudSave() {
-  if (!getToken()) return;
-  clearTimeout(cloudTimer);
-  cloudTimer = setTimeout(() => { cloudPush(false); }, 2500);
-}
-
-let toastTimer;
-function toast(msg) {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
-}
-
-function init() {
-  const dateInput = document.getElementById('dateInput');
-  const today = getTodayStr();
-  dateInput.value = today;
-
-  buildTable();
-  loadState(today);
-  updateCloudTip();
-
-  dateInput.addEventListener('change', function () {
-    saveState(true);
-    const newDate = this.value || today;
-    loadState(newDate);
-  });
-
-  if (getToken()) cloudPull(false);
-}
-
 init();
 </script>
 </body>
