@@ -9613,7 +9613,7 @@
     }
   },
   "2026-12-31": {
-    "updatedAt": 1798676078653,
+    "updatedAt": 1798707780770,
     "data": {
       "1": {
         "morning": {
@@ -9909,8 +9909,8 @@
           "dead": 1
         },
         "evening": {
-          "feed": "",
-          "dead": 0
+          "feed": "微",
+          "dead": 1
         },
         "mNote": {
           "tags": [],
