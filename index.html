@@ -21,19 +21,20 @@ input,select,button{touch-action:manipulation}
 .batch-title{font-size:13px;font-weight:900;color:#334155;margin-bottom:8px}
 .batch-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .batch-grid .field input,.batch-grid .field select{text-align:left}
-.toolbar-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:9px}
-button{padding:9px 11px;border:0;border-radius:9px;cursor:pointer;font-size:14px;font-weight:800;user-select:none}
+.toolbar-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:9px}
+button{padding:8px 10px;border:0;border-radius:9px;cursor:pointer;font-size:13px;font-weight:800;user-select:none}
 button.gray{background:#e2e8f0;color:#475569}
 button.blue{background:#2563eb;color:#fff}
 button.red{background:#dc2626;color:#fff}
 button.cloud{background:#0284c7;color:#fff}
 button.undo{background:#7c3aed;color:#fff}
-.cloud-tip{display:none;font-size:13px;font-weight:800;padding:8px 10px;border-radius:10px;margin-top:8px;text-align:center;cursor:pointer}
-.summary{margin-top:10px;padding:9px 11px;background:#f8fafc;border:1px solid #e5e9f0;border-radius:10px;font-size:13px;font-weight:600;color:#475569;line-height:1.7}
-.warn{margin-top:5px;padding:6px 9px;border-radius:6px;background:#fff4e5;border:1px solid #ffd8a8;color:#b45309;font-size:13px;font-weight:800}
+button.hide{background:#475569;color:#fff}
+.cloud-tip{display:none;font-size:12px;font-weight:800;padding:7px 9px;border-radius:10px;margin-top:8px;text-align:center;cursor:pointer}
+.summary{margin-top:10px;padding:8px 10px;background:#f8fafc;border:1px solid #e5e9f0;border-radius:10px;font-size:12px;font-weight:600;color:#475569;line-height:1.7}
+.warn{margin-top:5px;padding:6px 9px;border-radius:6px;background:#fff4e5;border:1px solid #ffd8a8;color:#b45309;font-size:12px;font-weight:800}
 .table-card{padding:0;overflow:hidden}
 table{width:100%;border-collapse:collapse;table-layout:fixed}
-thead th{background:linear-gradient(180deg,#1e293b,#0f172a);color:#fff;font-size:15px;font-weight:900;padding:10px 3px;letter-spacing:.5px;position:sticky;top:0;z-index:3}
+thead th{background:linear-gradient(180deg,#1e293b,#0f172a);color:#fff;font-size:14px;font-weight:900;padding:9px 3px;letter-spacing:.5px;position:sticky;top:0;z-index:3}
 th:nth-child(1),td:nth-child(1){width:14%}
 th:nth-child(2),td:nth-child(2){width:18%}
 th:nth-child(3),td:nth-child(3){width:28%}
@@ -42,38 +43,41 @@ tbody td{padding:4px 2px;border-bottom:1px solid #eef2f7;text-align:center;verti
 tbody tr:nth-child(even) td{background:#f8fafc}
 tbody tr:last-child td{border-bottom:0}
 tbody tr{scroll-margin-top:90px;scroll-margin-bottom:240px}
-.shed{font-size:25px;font-weight:900;color:#1e293b;font-variant-numeric:tabular-nums}
-select.speed-sel{width:100%;max-width:70px;padding:5px 2px;text-align:center;text-align-last:center;border:2px solid #cbd5e1;border-radius:9px;font-size:17px;font-weight:900;color:#0f172a;background:#fff;outline:none}
+.shed{font-size:24px;font-weight:900;color:#1e293b;font-variant-numeric:tabular-nums}
+select.speed-sel{width:100%;max-width:68px;padding:5px 2px;text-align:center;text-align-last:center;border:2px solid #cbd5e1;border-radius:9px;font-size:16px;font-weight:900;color:#0f172a;background:#fff;outline:none}
 select.speed-sel.is36{color:#b45309;border-color:#fcd9a5;background:#fffaf2}
 select.speed-sel:focus{border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.18)}
-.rec{font-size:28px;font-weight:900;color:#059669;font-variant-numeric:tabular-nums;line-height:1.1}
-.rec.muted{color:#cbd5e1;font-size:22px;font-weight:700}
-.rec.bad{color:#dc2626;font-size:17px}
+.rec{font-size:27px;font-weight:900;color:#059669;font-variant-numeric:tabular-nums;line-height:1.1}
+.rec.muted{color:#cbd5e1;font-size:21px;font-weight:700}
+.rec.bad{color:#dc2626;font-size:16px}
 .rec.over{color:#d97706}
 .jin-wrap{display:flex;flex-direction:column;align-items:center;gap:1px}
-input.jin{width:100%!important;height:46px!important;text-align:center;font-size:29px!important;font-weight:900!important;padding:1px 4px!important;border:2px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font-variant-numeric:tabular-nums;outline:none}
+input.jin{width:100%!important;height:44px!important;text-align:center;font-size:28px!important;font-weight:900!important;padding:1px 4px!important;border:2px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font-variant-numeric:tabular-nums;outline:none}
 input.jin:focus{border-color:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.22);background:#f0fdf4}
 .yest-tip{font-size:11px;font-weight:800;color:#64748b;line-height:1.15;min-height:14px;white-space:nowrap}
 .yest-tip.has-yest{color:#b45309}
-.total-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;background:linear-gradient(180deg,#ecfdf5,#d1fae5);border-top:1px solid #a7f3d0;font-size:17px;color:#065f46;font-weight:900}
-.total-bar b{font-size:29px;color:#047857;font-variant-numeric:tabular-nums}
-.copy-btn{padding:12px 16px;border-radius:12px;font-size:17px;font-weight:900;background:linear-gradient(180deg,#16a34a,#15803d);color:#fff;box-shadow:0 4px 12px rgba(22,163,74,.32);border:0;cursor:pointer;white-space:nowrap}
+.total-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;background:linear-gradient(180deg,#ecfdf5,#d1fae5);border-top:1px solid #a7f3d0;font-size:16px;color:#065f46;font-weight:900}
+.total-bar b{font-size:28px;color:#047857;font-variant-numeric:tabular-nums}
+.copy-btn{padding:11px 15px;border-radius:12px;font-size:16px;font-weight:900;background:linear-gradient(180deg,#16a34a,#15803d);color:#fff;box-shadow:0 4px 12px rgba(22,163,74,.32);border:0;cursor:pointer;white-space:nowrap}
 .copy-box{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
 .copy-box.show{display:flex}
-.copy-inner{background:#fff;border-radius:14px;padding:14px;width:100%;max-width:520px}
-.copy-inner textarea{width:100%;height:290px;font-size:16px;line-height:1.7;border:1px solid #d5dde8;border-radius:8px;padding:8px;resize:none;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.copy-inner{background:#fff;border-radius:14px;padding:14px;width:100%;max-width:520px;max-height:88vh;overflow:auto}
+.copy-inner textarea{width:100%;height:280px;font-size:15px;line-height:1.7;border:1px solid #d5dde8;border-radius:8px;padding:8px;resize:none;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .copy-inner .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
-.copy-inner .row button{padding:9px 14px;font-size:15px}
+.copy-inner .row button{padding:8px 13px;font-size:14px}
 .copy-inner .row button.primary{background:#16a34a;color:#fff}
 .cloud-inner input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin:8px 0}
-.cloud-tips{font-size:13px;color:#64748b;line-height:1.6}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:10px;font-size:15px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .18s;z-index:200;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+.cloud-tips{font-size:12px;color:#64748b;line-height:1.6}
+.hide-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.hide-tag{border:1.5px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:800;cursor:pointer;user-select:none}
+.hide-tag.active{background:#dc2626;border-color:#dc2626;color:#fff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .18s;z-index:200;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
 .toast.show{opacity:.95}
 @media(max-width:380px){
 .shed{font-size:21px}
 .rec{font-size:24px}
 input.jin{font-size:25px!important;height:42px!important}
-select.speed-sel{font-size:15px}
+select.speed-sel{font-size:14px}
 .total-bar b{font-size:25px}
 .copy-btn{font-size:15px;padding:10px 12px}
 .field input,.field select{font-size:14px;padding:6px 4px}
@@ -137,6 +141,7 @@ select.speed-sel{font-size:15px}
 <button class="red" onclick="applyBatch('sub')">批量减去</button>
 <button class="undo" onclick="undoLast()">返回上一步</button>
 <button class="gray" onclick="copyYesterday()">沿用昨天</button>
+<button class="hide" onclick="openHideBox()">隐藏棚</button>
 <button class="cloud" onclick="openCloudBox()">☁️ 云端</button>
 <button class="gray" onclick="clearJin()">清空斤数</button>
 </div>
@@ -170,7 +175,7 @@ select.speed-sel{font-size:15px}
 
 <div id="cloudBox" class="copy-box">
 <div class="copy-inner cloud-inner">
-<div style="font-size:17px;font-weight:900">☁️ 云端保存设置</div>
+<div style="font-size:16px;font-weight:900">☁️ 云端保存设置</div>
 <div class="cloud-tips">记录会按日期保存到仓库 <b>huxuhua1020/huxuhua1020.github.io</b> 的 <code>data/interval_records.json</code>。<br>Token 与查料台记录共用，配过一次即可。</div>
 <input id="tokenInput" type="password" placeholder="粘贴 GitHub Token">
 <div class="row">
@@ -181,12 +186,27 @@ select.speed-sel{font-size:15px}
 </div>
 </div>
 </div>
+
+<div id="hideBox" class="copy-box">
+<div class="copy-inner">
+<div style="font-size:16px;font-weight:900;margin-bottom:8px">隐藏棚设置（点一下切换）</div>
+<div id="hideTags" class="hide-tags"></div>
+<div class="row">
+<button class="gray" onclick="closeHideBox()">关闭</button>
+</div>
+</div>
+</div>
 <div id="toast" class="toast"></div>
 
 <script>
-const SHEDS=[];for(let i=1;i<=53;i++){if(i!==29)SHEDS.push(i)}
+const ALL_SHEDS=[];for(let i=1;i<=53;i++)ALL_SHEDS.push(i);
 const DEFAULT_36=[1,2,3,4,39,41,43,45,47,49,50,51,52,53];
-const MAX_INTERVAL=60,REPO='huxuhua1020/huxuhua1020.github.io',CLOUD_PATH='data/interval_records.json',TOKEN_KEY='gh_token_huxuhua',LOCAL_PREFIX='intervalRecord_';
+const MAX_INTERVAL=60,REPO='huxuhua1020/huxuhua1020.github.io',CLOUD_PATH='data/interval_records.json',TOKEN_KEY='gh_token_huxuhua',LOCAL_PREFIX='intervalRecord_',HIDDEN_KEY='interval_hidden_sheds';
+let hiddenSheds=[29];
+try{const raw=localStorage.getItem(HIDDEN_KEY);if(raw){const arr=JSON.parse(raw);if(Array.isArray(arr))hiddenSheds=arr;}}catch(e){}
+function getActiveSheds(){return ALL_SHEDS.filter(id=>!hiddenSheds.includes(id))}
+function saveHidden(){try{localStorage.setItem(HIDDEN_KEY,JSON.stringify(hiddenSheds))}catch(e){}}
+
 let currentDate='',state=createDefaultState(),cloudTimer=null,cloudBusy=false,cloudQueued=false;
 let undoStack=[];
 
@@ -195,7 +215,7 @@ function trimNum(n){if(!isFinite(n))return '0';return String(Number(Number(n).to
 function deepClone(o){return JSON.parse(JSON.stringify(o))}
 function createDefaultState(){
 const sheds={};
-SHEDS.forEach(id=>{sheds[id]={speed:defaultSpeed(id),jin:''}});
+ALL_SHEDS.forEach(id=>{sheds[id]={speed:defaultSpeed(id),jin:''}});
 return{pourTime:'1',totalSel:'30',customTotal:'60',modeSel:'continuous',customWorkSeg:'10',customRest:'10',sheds};
 }
 function fmt(n,d=2){if(!isFinite(n))return '—';return Number(n).toFixed(d)}
@@ -204,7 +224,7 @@ function addDays(dateStr,delta){const p=String(dateStr).split('-');if(p.length!=
 
 function buildTable(){
 const tbody=document.getElementById('tbody');let html='';
-SHEDS.forEach(id=>{
+getActiveSheds().forEach(id=>{
 html+=`<tr data-row="${id}">
 <td class="shed">${id}</td>
 <td><select class="speed-sel" onchange="onSpeedChange(this)">
@@ -266,57 +286,41 @@ function calcSummary(){
 const pourTime=getPourTime(),totalMin=getTotalMin(),mode=getMode(),timeline=splitTimeline(totalMin,mode.workSeg,mode.restSeg);
 let patternText='连续';if(mode.workSeg>0)patternText=`工作${fmt(mode.workSeg,0)}/停${fmt(mode.restSeg,0)}`;
 let count43=0,count36=0;
-document.querySelectorAll('#tbody tr').forEach(tr=>{const jin=parseFloat(tr.querySelector('.jin').value);if(isFinite(jin)&&jin>0){if(getRowSpeed(tr)===36)count36++;else count43++}});
+getActiveSheds().forEach(id=>{
+const tr=document.querySelector(`#tbody tr[data-row="${id}"]`);if(!tr)return;
+const jin=parseFloat(tr.querySelector('.jin').value);
+if(isFinite(jin)&&jin>0){if(getRowSpeed(tr)===36)count36++;else count43++}
+});
 document.getElementById('summary').innerHTML=`投料${fmt(pourTime,1)}秒/次 · 总${fmt(totalMin,0)}分钟 · ${patternText} · 工作段${fmt(timeline.workMin,0)}分钟<br>档位：43g/秒 ${count43}棚 · 36g/秒 ${count36}棚`;
 }
-function updateTotal(){let sum=0;document.querySelectorAll('.jin').forEach(inp=>{const v=parseFloat(inp.value);if(isFinite(v)&&v>0)sum+=v});document.getElementById('totalJin').textContent=fmt(sum,1)}
+function updateTotal(){let sum=0;getActiveSheds().forEach(id=>{const inp=document.querySelector(`#tbody tr[data-row="${id}"] .jin`);if(!inp)return;const v=parseFloat(inp.value);if(isFinite(v)&&v>0)sum+=v});document.getElementById('totalJin').textContent=fmt(sum,1)}
 function calcAll(){
 const warnMsg=enforceModeLimit();let overCount=0;
-document.querySelectorAll('#tbody tr').forEach(tr=>{const r=calcRow(tr.querySelector('.jin'));if(r&&r.over)overCount++});
+getActiveSheds().forEach(id=>{const tr=document.querySelector(`#tbody tr[data-row="${id}"]`);if(!tr)return;const r=calcRow(tr.querySelector('.jin'));if(r&&r.over)overCount++});
 calcSummary();
 if(overCount>0)document.getElementById('summary').innerHTML+=`<div class="warn">⚠ 有 ${overCount} 个棚间隔超过60秒，请调大“投料时长”。</div>`;
 if(warnMsg)document.getElementById('summary').innerHTML+=`<div class="warn">⚠ ${warnMsg}</div>`;
 updateTotal();
 }
 
-function pushUndo(){
-collectStateFromUI();
-undoStack.push(deepClone(state));
-if(undoStack.length>20)undoStack.shift();
-}
-function undoLast(){
-if(undoStack.length===0){toast('没有可返回的步骤');return}
-const prev=undoStack.pop();
-applyStateToUI(prev,null);
-collectStateFromUI();
-saveState(true);
-toast('已返回上一步');
-}
+function pushUndo(){collectStateFromUI();undoStack.push(deepClone(state));if(undoStack.length>20)undoStack.shift()}
+function undoLast(){if(undoStack.length===0){toast('没有可返回的步骤');return}const prev=undoStack.pop();const prevRec=readLocalByDate(addDays(currentDate,-1));applyStateToUI(prev,prevRec?prevRec.data:null);collectStateFromUI();saveState(true);toast('已返回上一步')}
 
-function clearJin(){
-pushUndo();
-document.querySelectorAll('.jin').forEach(input=>input.value='');
-calcAll();collectStateFromUI();saveState();toast('已清空斤数');
-}
+function clearJin(){pushUndo();document.querySelectorAll('.jin').forEach(input=>input.value='');calcAll();collectStateFromUI();saveState();toast('已清空斤数')}
 
 function applyBatch(mode){
 const val=parseFloat(document.getElementById('batchJin').value);
 if(!isFinite(val)||val<0||(mode==='add'&&val<=0)){toast('请输入正确的批量数量');return}
 const scope=document.getElementById('batchScope').value;
-pushUndo();
-let count=0;
-document.querySelectorAll('#tbody tr').forEach(tr=>{
+pushUndo();let count=0;
+getActiveSheds().forEach(id=>{
+const tr=document.querySelector(`#tbody tr[data-row="${id}"]`);if(!tr)return;
 const speed=getRowSpeed(tr);
 if(scope==='43'&&speed!==43)return;
 if(scope==='36'&&speed!==36)return;
 const inp=tr.querySelector('.jin');
-if(mode==='add'){
-const cur=parseFloat(inp.value)||0;
-inp.value=trimNum(cur+val);
-}else if(mode==='sub'){
-const cur=parseFloat(inp.value)||0;
-inp.value=trimNum(Math.max(0,cur-val));
-}
+if(mode==='add'){const cur=parseFloat(inp.value)||0;inp.value=trimNum(cur+val)}
+else if(mode==='sub'){const cur=parseFloat(inp.value)||0;inp.value=trimNum(Math.max(0,cur-val))}
 calcRow(inp);count++;
 });
 updateTotal();collectStateFromUI();saveState();calcSummary();
@@ -329,13 +333,13 @@ const prevDate=addDays(currentDate,-1);
 const rec=readLocalByDate(prevDate);
 if(!rec||!rec.data||!rec.data.sheds){toast(`昨天（${prevDate}）暂无记录`);return}
 let hasToday=false;
-document.querySelectorAll('.jin').forEach(inp=>{if(parseFloat(inp.value)>0)hasToday=true});
+getActiveSheds().forEach(id=>{const inp=document.querySelector(`#tbody tr[data-row="${id}"] .jin`);if(inp&&parseFloat(inp.value)>0)hasToday=true});
 if(hasToday&&!confirm(`今天已有斤数，确定用昨天（${prevDate}）的数据覆盖吗？`))return;
 pushUndo();
 const prevSheds=rec.data.sheds;
-document.querySelectorAll('#tbody tr').forEach(tr=>{
-const id=tr.dataset.row,d=prevSheds[id];
-if(!d)return;
+getActiveSheds().forEach(id=>{
+const tr=document.querySelector(`#tbody tr[data-row="${id}"]`);if(!tr)return;
+const d=prevSheds[id];if(!d)return;
 const sel=tr.querySelector('.speed-sel');
 sel.value=d.speed==='36'?'36':'43';
 syncSpeedSelectStyle(sel);
@@ -346,24 +350,18 @@ toast(`已沿用 ${prevDate} 的数据`);
 }
 
 function updateYesterdayTips(prevS){
-SHEDS.forEach(id=>{
-const tip=document.getElementById('yest_'+id);
-if(!tip)return;
+ALL_SHEDS.forEach(id=>{
+const tip=document.getElementById('yest_'+id);if(!tip)return;
 const prevJin=prevS&&prevS.sheds&&prevS.sheds[id]?prevS.sheds[id].jin:'';
-if(prevJin!=null&&String(prevJin).trim()!==''&&parseFloat(prevJin)>0){
-tip.textContent=`昨:${trimNum(prevJin)}斤`;
-tip.classList.add('has-yest');
-}else{
-tip.textContent='';
-tip.classList.remove('has-yest');
-}
+if(prevJin!=null&&String(prevJin).trim()!==''&&parseFloat(prevJin)>0){tip.textContent=`昨:${trimNum(prevJin)}斤`;tip.classList.add('has-yest')}
+else{tip.textContent='';tip.classList.remove('has-yest')}
 });
 }
 
 function collectStateFromUI(){
-const sheds={};
-document.querySelectorAll('#tbody tr').forEach(tr=>{
-const id=tr.dataset.row;
+const sheds=deepClone(state&&state.sheds?state.sheds:{});
+getActiveSheds().forEach(id=>{
+const tr=document.querySelector(`#tbody tr[data-row="${id}"]`);if(!tr)return;
 sheds[id]={speed:tr.querySelector('.speed-sel').value||defaultSpeed(id),jin:tr.querySelector('.jin').value||''};
 });
 state={pourTime:document.getElementById('pourTime').value,totalSel:document.getElementById('totalSel').value,customTotal:document.getElementById('customTotal').value,modeSel:document.getElementById('modeSel').value,customWorkSeg:document.getElementById('customWorkSeg').value,customRest:document.getElementById('customRest').value,sheds};
@@ -378,8 +376,8 @@ document.getElementById('customWorkSeg').value=s.customWorkSeg!=null?s.customWor
 document.getElementById('customRest').value=s.customRest!=null?s.customRest:'10';
 updateCustomRowVisibility();
 
-document.querySelectorAll('#tbody tr').forEach(tr=>{
-const id=tr.dataset.row;
+getActiveSheds().forEach(id=>{
+const tr=document.querySelector(`#tbody tr[data-row="${id}"]`);if(!tr)return;
 const todayD=(s.sheds&&s.sheds[id])?s.sheds[id]:null;
 const prevD=(prevS&&prevS.sheds&&prevS.sheds[id])?prevS.sheds[id]:null;
 let speed=defaultSpeed(id),jin='';
@@ -392,6 +390,28 @@ tr.querySelector('.jin').value=jin;
 });
 updateYesterdayTips(prevS);
 calcAll();
+}
+
+/* 隐藏棚 */
+function openHideBox(){renderHideTags();document.getElementById('hideBox').classList.add('show')}
+function closeHideBox(){document.getElementById('hideBox').classList.remove('show')}
+function renderHideTags(){
+const box=document.getElementById('hideTags');let html='';
+ALL_SHEDS.forEach(id=>{
+const hidden=hiddenSheds.includes(id);
+html+=`<button type="button" class="hide-tag${hidden?' active':''}" onclick="toggleShed(${id})">${id}号</button>`;
+});
+box.innerHTML=html;
+}
+function toggleShed(id){
+collectStateFromUI();
+if(hiddenSheds.includes(id))hiddenSheds=hiddenSheds.filter(x=>x!==id);
+else hiddenSheds.push(id);
+saveHidden();renderHideTags();
+const prevRec=readLocalByDate(addDays(currentDate,-1));
+buildTable();
+applyStateToUI(state,prevRec?prevRec.data:null);
+collectStateFromUI();saveState();toast(hiddenSheds.includes(id)?`${id}号已隐藏`:`${id}号已显示`);
 }
 
 function storageKey(d){return LOCAL_PREFIX+d}
@@ -419,8 +439,9 @@ const pourTime=getPourTime(),totalMin=getTotalMin(),mode=getMode();
 let pattern='连续';if(mode.workSeg>0)pattern=`工作${fmt(mode.workSeg,0)}停${fmt(mode.restSeg,0)}`;
 const lines=[];lines.push(`${shortDate} 投${fmt(pourTime,1)}秒 总${fmt(totalMin,0)}分 ${pattern}`);
 let sum=0;
-document.querySelectorAll('#tbody tr').forEach(tr=>{
-const id=tr.dataset.row,jin=parseFloat(tr.querySelector('.jin').value),rec=tr.querySelector('.rec').textContent;
+getActiveSheds().forEach(id=>{
+const tr=document.querySelector(`#tbody tr[data-row="${id}"]`);if(!tr)return;
+const jin=parseFloat(tr.querySelector('.jin').value),rec=tr.querySelector('.rec').textContent;
 if(isFinite(jin)&&jin>0){sum+=jin;lines.push(`${id}号 ${rec}秒 ${jin}斤`)}
 });
 lines.push(`合计 ${fmt(sum,1)}斤`);
@@ -446,7 +467,7 @@ function encodeBase64(s){return btoa(unescape(encodeURIComponent(s)))}
 function decodeBase64(b){return decodeURIComponent(escape(atob(String(b||'').replace(/\s/g,''))))}
 function apiHeaders(){return{Authorization:'Bearer '+getToken(),Accept:'application/vnd.github+json'}}
 function collectLocalAll(){const out={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(LOCAL_PREFIX)===0){const date=k.slice(LOCAL_PREFIX.length);try{const obj=JSON.parse(localStorage.getItem(k));if(obj&&obj.data)out[date]=obj;else if(obj)out[date]={updatedAt:0,data:obj}}catch(e){}}}return out}
-function mergeRemoteIntoLocal(remote){if(!remote||typeof remote!=='object')return;Object.keys(remote).forEach(date=>{const r=remote[date];if(!r||!r.data)return;let local=null;try{local=JSON.parse(localStorage.getItem(storageKey(date))||'null')}catch(e){}if(!local||!local.updatedAt||(r.updatedAt||0)>(local.updatedAt||0)){try{localStorage.setItem(storageKey(date),JSON.stringify({updatedAt:r.updatedAt||Date.now(),data:r.data}))}catch(e){}}})}
+function mergeRemoteIntoLocal(remote){if(!remote||typeof remote!=='object')return;Object.keys(remote).forEach(date=>{if(date==='_hiddenSheds')return;const r=remote[date];if(!r||!r.data)return;let local=null;try{local=JSON.parse(localStorage.getItem(storageKey(date))||'null')}catch(e){}if(!local||!local.updatedAt||(r.updatedAt||0)>(local.updatedAt||0)){try{localStorage.setItem(storageKey(date),JSON.stringify({updatedAt:r.updatedAt||Date.now(),data:r.data}))}catch(e){}}})}
 async function cloudPull(showToast){
 const token=getToken();if(!token){if(showToast)toast('请先配置云端 Token');return}
 try{
@@ -454,7 +475,8 @@ const res=await fetch(`https://api.github.com/repos/${REPO}/contents/${CLOUD_PAT
 if(res.status===404){if(showToast)toast('云端暂无记录');return}
 if(!res.ok){const err=await res.json().catch(()=>({}));throw new Error(err.message||('HTTP '+res.status))}
 const json=await res.json(),text=decodeBase64(json.content||''),remote=JSON.parse(text||'{}');
-mergeRemoteIntoLocal(remote);loadState(currentDate);
+if(Array.isArray(remote._hiddenSheds)){hiddenSheds=remote._hiddenSheds;saveHidden()}
+mergeRemoteIntoLocal(remote);renderHideTags();loadState(currentDate);
 if(showToast)toast('已从云端下载并合并');
 }catch(e){if(showToast)toast('云端读取失败：'+e.message)}
 }
@@ -468,6 +490,7 @@ if(getRes.ok){const j=await getRes.json();sha=j.sha;try{remote=JSON.parse(decode
 else if(getRes.status!==404){const err=await getRes.json().catch(()=>({}));throw new Error(err.message||('HTTP '+getRes.status))}
 const local=collectLocalAll();
 Object.keys(local).forEach(date=>{const l=local[date],r=remote[date];if(!r||(l.updatedAt||0)>=(r.updatedAt||0))remote[date]=l});
+remote._hiddenSheds=hiddenSheds;
 const body={message:'update interval records '+new Date().toISOString(),content:encodeBase64(JSON.stringify(remote,null,2))};
 if(sha)body.sha=sha;
 const putRes=await fetch(`https://api.github.com/repos/${REPO}/contents/${CLOUD_PATH}`,{method:'PUT',headers:{...apiHeaders(),'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -483,7 +506,7 @@ let toastTimer;function toast(msg){const el=document.getElementById('toast');el.
 function init(){
 const dateInput=document.getElementById('dateInput'),today=getTodayStr();
 dateInput.value=today;
-buildTable();loadState(today);updateCloudTip();
+buildTable();loadState(today);updateCloudTip();renderHideTags();
 dateInput.addEventListener('change',function(){saveState(true);const newDate=this.value||today;loadState(newDate)});
 if(getToken())cloudPull(false);
 }
