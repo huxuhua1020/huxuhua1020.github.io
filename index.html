@@ -123,10 +123,20 @@ select.speed-sel{font-size:14px}
 </div>
 
 <div class="batch-box">
-<div class="batch-title">批量加 / 减（斤）</div>
+<div class="batch-title">批量加 / 减（按百分比）</div>
 <div class="batch-grid">
-<div class="field">批量数量(斤)
-<input id="batchJin" type="number" step="0.1" min="0" value="0.2">
+<div class="field">调整比例
+<select id="batchPct">
+<option value="2">2%</option>
+<option value="3">3%</option>
+<option value="4">4%</option>
+<option value="5" selected>5%</option>
+<option value="6">6%</option>
+<option value="7">7%</option>
+<option value="8">8%</option>
+<option value="9">9%</option>
+<option value="10">10%</option>
+</select>
 </div>
 <div class="field">范围
 <select id="batchScope">
@@ -203,54 +213,28 @@ const ALL_SHEDS=[];for(let i=1;i<=53;i++)ALL_SHEDS.push(i);
 const DEFAULT_36=[1,2,3,4,39,41,43,45,47,49,50,51,52,53];
 const MAX_INTERVAL=60,REPO='huxuhua1020/huxuhua1020.github.io',CLOUD_PATH='data/interval_records.json',TOKEN_KEY='gh_token_huxuhua',LOCAL_PREFIX='intervalRecord_',HIDDEN_KEY='interval_hidden_sheds';
 let hiddenSheds=[29];
-try{const raw=localStorage.getItem(HIDDEN_KEY);if(raw){const arr=JSON.parse(raw);if(Array.isArray(arr))hiddenSheds=arr;}}catch(e){}
+try{const raw=localStorage.getItem(HIDDEN_KEY);if(raw){const arr=JSON.parse(raw);if(Array.isArray(arr))hiddenSheds=arr}}catch(e){}
 function getActiveSheds(){return ALL_SHEDS.filter(id=>!hiddenSheds.includes(id))}
 function saveHidden(){try{localStorage.setItem(HIDDEN_KEY,JSON.stringify(hiddenSheds))}catch(e){}}
-
 let currentDate='',state=createDefaultState(),cloudTimer=null,cloudBusy=false,cloudQueued=false;
 let undoStack=[];
 
 function defaultSpeed(id){return DEFAULT_36.includes(Number(id))?'36':'43'}
 function trimNum(n){if(!isFinite(n))return '0';return String(Number(Number(n).toFixed(3)))}
 function deepClone(o){return JSON.parse(JSON.stringify(o))}
-function createDefaultState(){
-const sheds={};
-ALL_SHEDS.forEach(id=>{sheds[id]={speed:defaultSpeed(id),jin:''}});
-return{pourTime:'1',totalSel:'30',customTotal:'60',modeSel:'continuous',customWorkSeg:'10',customRest:'10',sheds};
-}
+function createDefaultState(){const sheds={};ALL_SHEDS.forEach(id=>{sheds[id]={speed:defaultSpeed(id),jin:''}});return{pourTime:'1',totalSel:'30',customTotal:'60',modeSel:'continuous',customWorkSeg:'10',customRest:'10',sheds}}
 function fmt(n,d=2){if(!isFinite(n))return '—';return Number(n).toFixed(d)}
 function getTodayStr(){const d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${dd}`}
 function addDays(dateStr,delta){const p=String(dateStr).split('-');if(p.length!==3)return dateStr;const d=new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));d.setDate(d.getDate()+delta);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 
-function buildTable(){
-const tbody=document.getElementById('tbody');let html='';
-getActiveSheds().forEach(id=>{
-html+=`<tr data-row="${id}">
-<td class="shed">${id}</td>
-<td><select class="speed-sel" onchange="onSpeedChange(this)">
-<option value="43"${defaultSpeed(id)==='43'?' selected':''}>43g</option>
-<option value="36"${defaultSpeed(id)==='36'?' selected':''}>36g</option>
-</select></td>
-<td class="rec muted">—</td>
-<td><div class="jin-wrap"><input class="jin" type="text" inputmode="decimal" autocomplete="off" value="" oninput="onJinInput(this,event)" onfocus="onJinFocus(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();focusNextJin(this)}"><div class="yest-tip" id="yest_${id}"></div></div></td>
-</tr>`;
-});
-tbody.innerHTML=html;
-}
+function buildTable(){const tbody=document.getElementById('tbody');let html='';getActiveSheds().forEach(id=>{html+=`<tr data-row="${id}"><td class="shed">${id}</td><td><select class="speed-sel" onchange="onSpeedChange(this)"><option value="43"${defaultSpeed(id)==='43'?' selected':''}>43g</option><option value="36"${defaultSpeed(id)==='36'?' selected':''}>36g</option></select></td><td class="rec muted">—</td><td><div class="jin-wrap"><input class="jin" type="text" inputmode="decimal" autocomplete="off" value="" oninput="onJinInput(this,event)" onfocus="onJinFocus(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();focusNextJin(this)}"><div class="yest-tip" id="yest_${id}"></div></div></td></tr>`});tbody.innerHTML=html}
 function onJinFocus(el){const sy=window.scrollY,sx=window.scrollX;requestAnimationFrame(()=>{if(Math.abs(window.scrollY-sy)>2||Math.abs(window.scrollX-sx)>2)window.scrollTo(sx,sy)})}
 function focusNextJin(el){const inputs=Array.from(document.querySelectorAll('.jin')),i=inputs.indexOf(el);if(i>=0&&i<inputs.length-1){const next=inputs[i+1];try{next.focus({preventScroll:true})}catch(e){next.focus()}next.select();const tr=next.closest('tr');if(tr){setTimeout(()=>{const rect=tr.getBoundingClientRect(),vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;if(rect.top<20||rect.bottom>vh-20){const ty=window.scrollY+rect.top-vh*0.35;window.scrollTo({top:Math.max(0,ty),behavior:'smooth'})}},120)}}}
 function syncSpeedSelectStyle(sel){sel.classList.toggle('is36',sel.value==='36')}
 function onSpeedChange(sel){syncSpeedSelectStyle(sel);const tr=sel.closest('tr');calcRow(tr.querySelector('.jin'));updateTotal();collectStateFromUI();saveState();calcSummary()}
 function onJinInput(el,e){let v=el.value.replace(/[^\d.]/g,'');const parts=v.split('.');if(parts.length>2)v=parts[0]+'.'+parts.slice(1).join('');if(v!==el.value)el.value=v;calcRow(el);updateTotal();collectStateFromUI();saveState();const isInsert=e&&e.inputType&&e.inputType.indexOf('insert')===0;if(isInsert&&/^\d+\.\d$/.test(el.value))focusNextJin(el)}
 
-function updateCustomRowVisibility(){
-const totalCustom=document.getElementById('totalSel').value==='custom';
-const modeCustom=document.getElementById('modeSel').value==='custom';
-document.getElementById('customTotalBox').style.display=totalCustom?'flex':'none';
-document.getElementById('customWorkSegBox').style.display=modeCustom?'flex':'none';
-document.getElementById('customRestBox').style.display=modeCustom?'flex':'none';
-document.getElementById('customRow').style.display=(totalCustom||modeCustom)?'grid':'none';
-}
+function updateCustomRowVisibility(){const totalCustom=document.getElementById('totalSel').value==='custom';const modeCustom=document.getElementById('modeSel').value==='custom';document.getElementById('customTotalBox').style.display=totalCustom?'flex':'none';document.getElementById('customWorkSegBox').style.display=modeCustom?'flex':'none';document.getElementById('customRestBox').style.display=modeCustom?'flex':'none';document.getElementById('customRow').style.display=(totalCustom||modeCustom)?'grid':'none'}
 function onTotalChange(){updateCustomRowVisibility();onParamChange()}
 function onModeChange(){updateCustomRowVisibility();onParamChange()}
 function onParamChange(){calcAll();collectStateFromUI();saveState()}
@@ -262,55 +246,19 @@ function getPourTime(){const v=parseFloat(document.getElementById('pourTime').va
 function splitTimeline(totalMin,workSeg,restSeg){if(workSeg<=0)return{workMin:totalMin,restMin:0,segCount:1,restCount:0};let remaining=totalMin,workMin=0,restMin=0,segCount=0,restCount=0;while(remaining>1e-9){const w=Math.min(workSeg,remaining);workMin+=w;remaining-=w;segCount++;if(remaining>1e-9){const r=Math.min(restSeg,remaining);restMin+=r;remaining-=r;restCount++}}return{workMin,restMin,segCount,restCount}}
 function enforceModeLimit(){const totalMin=getTotalMin(),sel=document.getElementById('modeSel'),segBox=document.getElementById('customWorkSegBox'),restBox=document.getElementById('customRestBox');let msg='';if(sel.value==='10-10'&&totalMin<10){sel.value='continuous';updateCustomRowVisibility();msg='总时长小于10分钟，已切换为连续工作。'}else if(sel.value==='custom'){const wInput=document.getElementById('customWorkSeg');wInput.max=totalMin;const w=parseFloat(wInput.value);if(isFinite(w)&&w>totalMin){wInput.value=totalMin;msg=`每段工作时间不能超过总时长，已调整为 ${totalMin} 分钟。`}}return msg}
 
-function calcRow(el){
-const tr=el.closest('tr');
-const jin=parseFloat(tr.querySelector('.jin').value);
-const totalMin=getTotalMin(),mode=getMode(),timeline=splitTimeline(totalMin,mode.workSeg,mode.restSeg),workSec=timeline.workMin*60;
-const speed=getRowSpeed(tr),pourTime=getPourTime(),recTd=tr.querySelector('.rec');
-recTd.title='';
-if(!isFinite(jin)||jin<=0){recTd.textContent='—';recTd.className='rec muted';return{over:false}}
-const totalG=jin*500;
-const perPour=speed*pourTime;
-const times=Math.ceil(totalG/perPour);
-const totalPour=times*pourTime;
-const waits=Math.max(times-1,0);
-if(totalPour>workSec+1e-9){recTd.textContent='无法';recTd.className='rec bad';return{over:false}}
-if(waits===0){recTd.textContent='无需';recTd.className='rec';return{over:false}}
-const maxInterval=(workSec-totalPour)/waits;
-let rec=Math.floor(maxInterval+1e-9);
-if(rec<0)rec=0;
-if(rec>MAX_INTERVAL){recTd.textContent='>60';recTd.className='rec over';recTd.title='间隔超过60秒，请调大顶部“投料时长”后重新计算。';return{over:true}}
-recTd.textContent=String(rec);recTd.className='rec';return{over:false};
-}
-function calcSummary(){
-const pourTime=getPourTime(),totalMin=getTotalMin(),mode=getMode(),timeline=splitTimeline(totalMin,mode.workSeg,mode.restSeg);
-let patternText='连续';if(mode.workSeg>0)patternText=`工作${fmt(mode.workSeg,0)}/停${fmt(mode.restSeg,0)}`;
-let count43=0,count36=0;
-getActiveSheds().forEach(id=>{
-const tr=document.querySelector(`#tbody tr[data-row="${id}"]`);if(!tr)return;
-const jin=parseFloat(tr.querySelector('.jin').value);
-if(isFinite(jin)&&jin>0){if(getRowSpeed(tr)===36)count36++;else count43++}
-});
-document.getElementById('summary').innerHTML=`投料${fmt(pourTime,1)}秒/次 · 总${fmt(totalMin,0)}分钟 · ${patternText} · 工作段${fmt(timeline.workMin,0)}分钟<br>档位：43g/秒 ${count43}棚 · 36g/秒 ${count36}棚`;
-}
+function calcRow(el){const tr=el.closest('tr');const jin=parseFloat(tr.querySelector('.jin').value);const totalMin=getTotalMin(),mode=getMode(),timeline=splitTimeline(totalMin,mode.workSeg,mode.restSeg),workSec=timeline.workMin*60;const speed=getRowSpeed(tr),pourTime=getPourTime(),recTd=tr.querySelector('.rec');recTd.title='';if(!isFinite(jin)||jin<=0){recTd.textContent='—';recTd.className='rec muted';return{over:false}}const totalG=jin*500;const perPour=speed*pourTime;const times=Math.ceil(totalG/perPour);const totalPour=times*pourTime;const waits=Math.max(times-1,0);if(totalPour>workSec+1e-9){recTd.textContent='无法';recTd.className='rec bad';return{over:false}}if(waits===0){recTd.textContent='无需';recTd.className='rec';return{over:false}}const maxInterval=(workSec-totalPour)/waits;let rec=Math.floor(maxInterval+1e-9);if(rec<0)rec=0;if(rec>MAX_INTERVAL){recTd.textContent='>60';recTd.className='rec over';recTd.title='间隔超过60秒，请调大顶部“投料时长”后重新计算。';return{over:true}}recTd.textContent=String(rec);recTd.className='rec';return{over:false}}
+function calcSummary(){const pourTime=getPourTime(),totalMin=getTotalMin(),mode=getMode(),timeline=splitTimeline(totalMin,mode.workSeg,mode.restSeg);let patternText='连续';if(mode.workSeg>0)patternText=`工作${fmt(mode.workSeg,0)}/停${fmt(mode.restSeg,0)}`;let count43=0,count36=0;getActiveSheds().forEach(id=>{const tr=document.querySelector(`#tbody tr[data-row="${id}"]`);if(!tr)return;const jin=parseFloat(tr.querySelector('.jin').value);if(isFinite(jin)&&jin>0){if(getRowSpeed(tr)===36)count36++;else count43++}});document.getElementById('summary').innerHTML=`投料${fmt(pourTime,1)}秒/次 · 总${fmt(totalMin,0)}分钟 · ${patternText} · 工作段${fmt(timeline.workMin,0)}分钟<br>档位：43g/秒 ${count43}棚 · 36g/秒 ${count36}棚`}
 function updateTotal(){let sum=0;getActiveSheds().forEach(id=>{const inp=document.querySelector(`#tbody tr[data-row="${id}"] .jin`);if(!inp)return;const v=parseFloat(inp.value);if(isFinite(v)&&v>0)sum+=v});document.getElementById('totalJin').textContent=fmt(sum,1)}
-function calcAll(){
-const warnMsg=enforceModeLimit();let overCount=0;
-getActiveSheds().forEach(id=>{const tr=document.querySelector(`#tbody tr[data-row="${id}"]`);if(!tr)return;const r=calcRow(tr.querySelector('.jin'));if(r&&r.over)overCount++});
-calcSummary();
-if(overCount>0)document.getElementById('summary').innerHTML+=`<div class="warn">⚠ 有 ${overCount} 个棚间隔超过60秒，请调大“投料时长”。</div>`;
-if(warnMsg)document.getElementById('summary').innerHTML+=`<div class="warn">⚠ ${warnMsg}</div>`;
-updateTotal();
-}
+function calcAll(){const warnMsg=enforceModeLimit();let overCount=0;getActiveSheds().forEach(id=>{const tr=document.querySelector(`#tbody tr[data-row="${id}"]`);if(!tr)return;const r=calcRow(tr.querySelector('.jin'));if(r&&r.over)overCount++});calcSummary();if(overCount>0)document.getElementById('summary').innerHTML+=`<div class="warn">⚠ 有 ${overCount} 个棚间隔超过60秒，请调大“投料时长”。</div>`;if(warnMsg)document.getElementById('summary').innerHTML+=`<div class="warn">⚠ ${warnMsg}</div>`;updateTotal()}
 
 function pushUndo(){collectStateFromUI();undoStack.push(deepClone(state));if(undoStack.length>20)undoStack.shift()}
 function undoLast(){if(undoStack.length===0){toast('没有可返回的步骤');return}const prev=undoStack.pop();const prevRec=readLocalByDate(addDays(currentDate,-1));applyStateToUI(prev,prevRec?prevRec.data:null);collectStateFromUI();saveState(true);toast('已返回上一步')}
-
 function clearJin(){pushUndo();document.querySelectorAll('.jin').forEach(input=>input.value='');calcAll();collectStateFromUI();saveState();toast('已清空斤数')}
 
+/* 批量按百分比加/减：只对有斤数的棚生效，空棚不变 */
 function applyBatch(mode){
-const val=parseFloat(document.getElementById('batchJin').value);
-if(!isFinite(val)||val<0||(mode==='add'&&val<=0)){toast('请输入正确的批量数量');return}
+const pct=parseFloat(document.getElementById('batchPct').value);
+if(!isFinite(pct)||pct<=0){toast('请选择正确的百分比');return}
 const scope=document.getElementById('batchScope').value;
 pushUndo();let count=0;
 getActiveSheds().forEach(id=>{
@@ -319,146 +267,45 @@ const speed=getRowSpeed(tr);
 if(scope==='43'&&speed!==43)return;
 if(scope==='36'&&speed!==36)return;
 const inp=tr.querySelector('.jin');
-if(mode==='add'){const cur=parseFloat(inp.value)||0;inp.value=trimNum(cur+val)}
-else if(mode==='sub'){const cur=parseFloat(inp.value)||0;inp.value=trimNum(Math.max(0,cur-val))}
+const cur=parseFloat(inp.value);
+if(!isFinite(cur)||cur<=0)return;
+let next=cur;
+if(mode==='add')next=cur*(1+pct/100);
+else if(mode==='sub')next=cur*(1-pct/100);
+if(next<0)next=0;
+inp.value=trimNum(next);
 calcRow(inp);count++;
 });
 updateTotal();collectStateFromUI();saveState();calcSummary();
 const word=mode==='add'?'已加上':'已减去';
-toast(`${word} ${trimNum(val)}斤，共 ${count} 个棚`);
+toast(`${word} ${pct}%，共 ${count} 个棚`);
 }
 
-function copyYesterday(){
-const prevDate=addDays(currentDate,-1);
-const rec=readLocalByDate(prevDate);
-if(!rec||!rec.data||!rec.data.sheds){toast(`昨天（${prevDate}）暂无记录`);return}
-let hasToday=false;
-getActiveSheds().forEach(id=>{const inp=document.querySelector(`#tbody tr[data-row="${id}"] .jin`);if(inp&&parseFloat(inp.value)>0)hasToday=true});
-if(hasToday&&!confirm(`今天已有斤数，确定用昨天（${prevDate}）的数据覆盖吗？`))return;
-pushUndo();
-const prevSheds=rec.data.sheds;
-getActiveSheds().forEach(id=>{
-const tr=document.querySelector(`#tbody tr[data-row="${id}"]`);if(!tr)return;
-const d=prevSheds[id];if(!d)return;
-const sel=tr.querySelector('.speed-sel');
-sel.value=d.speed==='36'?'36':'43';
-syncSpeedSelectStyle(sel);
-tr.querySelector('.jin').value=d.jin!=null?d.jin:'';
-});
-calcAll();collectStateFromUI();saveState();
-toast(`已沿用 ${prevDate} 的数据`);
-}
+function copyYesterday(){const prevDate=addDays(currentDate,-1);const rec=readLocalByDate(prevDate);if(!rec||!rec.data||!rec.data.sheds){toast(`昨天（${prevDate}）暂无记录`);return}let hasToday=false;getActiveSheds().forEach(id=>{const inp=document.querySelector(`#tbody tr[data-row="${id}"] .jin`);if(inp&&parseFloat(inp.value)>0)hasToday=true});if(hasToday&&!confirm(`今天已有斤数，确定用昨天（${prevDate}）的数据覆盖吗？`))return;pushUndo();const prevSheds=rec.data.sheds;getActiveSheds().forEach(id=>{const tr=document.querySelector(`#tbody tr[data-row="${id}"]`);if(!tr)return;const d=prevSheds[id];if(!d)return;const sel=tr.querySelector('.speed-sel');sel.value=d.speed==='36'?'36':'43';syncSpeedSelectStyle(sel);tr.querySelector('.jin').value=d.jin!=null?d.jin:''});calcAll();collectStateFromUI();saveState();toast(`已沿用 ${prevDate} 的数据`)}
+function updateYesterdayTips(prevS){ALL_SHEDS.forEach(id=>{const tip=document.getElementById('yest_'+id);if(!tip)return;const prevJin=prevS&&prevS.sheds&&prevS.sheds[id]?prevS.sheds[id].jin:'';if(prevJin!=null&&String(prevJin).trim()!==''&&parseFloat(prevJin)>0){tip.textContent=`昨:${trimNum(prevJin)}斤`;tip.classList.add('has-yest')}else{tip.textContent='';tip.classList.remove('has-yest')}})}
+function collectStateFromUI(){const sheds=deepClone(state&&state.sheds?state.sheds:{});getActiveSheds().forEach(id=>{const tr=document.querySelector(`#tbody tr[data-row="${id}"]`);if(!tr)return;sheds[id]={speed:tr.querySelector('.speed-sel').value||defaultSpeed(id),jin:tr.querySelector('.jin').value||''}});state={pourTime:document.getElementById('pourTime').value,totalSel:document.getElementById('totalSel').value,customTotal:document.getElementById('customTotal').value,modeSel:document.getElementById('modeSel').value,customWorkSeg:document.getElementById('customWorkSeg').value,customRest:document.getElementById('customRest').value,sheds}}
+function applyStateToUI(s,prevS){if(!s)s=createDefaultState();document.getElementById('pourTime').value=s.pourTime!=null?s.pourTime:'1';document.getElementById('totalSel').value=s.totalSel||'30';document.getElementById('customTotal').value=s.customTotal!=null?s.customTotal:'60';document.getElementById('modeSel').value=s.modeSel||'continuous';document.getElementById('customWorkSeg').value=s.customWorkSeg!=null?s.customWorkSeg:'10';document.getElementById('customRest').value=s.customRest!=null?s.customRest:'10';updateCustomRowVisibility();getActiveSheds().forEach(id=>{const tr=document.querySelector(`#tbody tr[data-row="${id}"]`);if(!tr)return;const todayD=(s.sheds&&s.sheds[id])?s.sheds[id]:null;const prevD=(prevS&&prevS.sheds&&prevS.sheds[id])?prevS.sheds[id]:null;let speed=defaultSpeed(id),jin='';if(todayD){speed=todayD.speed==='36'?'36':'43';jin=todayD.jin!=null?todayD.jin:''}const todayEmpty=(jin===''||jin==null||!(parseFloat(jin)>0));if(todayEmpty&&prevD){speed=prevD.speed==='36'?'36':'43';if(prevD.jin!=null&&parseFloat(prevD.jin)>0)jin=prevD.jin}const sel=tr.querySelector('.speed-sel');sel.value=speed;syncSpeedSelectStyle(sel);tr.querySelector('.jin').value=jin});updateYesterdayTips(prevS);calcAll()}
 
-function updateYesterdayTips(prevS){
-ALL_SHEDS.forEach(id=>{
-const tip=document.getElementById('yest_'+id);if(!tip)return;
-const prevJin=prevS&&prevS.sheds&&prevS.sheds[id]?prevS.sheds[id].jin:'';
-if(prevJin!=null&&String(prevJin).trim()!==''&&parseFloat(prevJin)>0){tip.textContent=`昨:${trimNum(prevJin)}斤`;tip.classList.add('has-yest')}
-else{tip.textContent='';tip.classList.remove('has-yest')}
-});
-}
-
-function collectStateFromUI(){
-const sheds=deepClone(state&&state.sheds?state.sheds:{});
-getActiveSheds().forEach(id=>{
-const tr=document.querySelector(`#tbody tr[data-row="${id}"]`);if(!tr)return;
-sheds[id]={speed:tr.querySelector('.speed-sel').value||defaultSpeed(id),jin:tr.querySelector('.jin').value||''};
-});
-state={pourTime:document.getElementById('pourTime').value,totalSel:document.getElementById('totalSel').value,customTotal:document.getElementById('customTotal').value,modeSel:document.getElementById('modeSel').value,customWorkSeg:document.getElementById('customWorkSeg').value,customRest:document.getElementById('customRest').value,sheds};
-}
-function applyStateToUI(s,prevS){
-if(!s)s=createDefaultState();
-document.getElementById('pourTime').value=s.pourTime!=null?s.pourTime:'1';
-document.getElementById('totalSel').value=s.totalSel||'30';
-document.getElementById('customTotal').value=s.customTotal!=null?s.customTotal:'60';
-document.getElementById('modeSel').value=s.modeSel||'continuous';
-document.getElementById('customWorkSeg').value=s.customWorkSeg!=null?s.customWorkSeg:'10';
-document.getElementById('customRest').value=s.customRest!=null?s.customRest:'10';
-updateCustomRowVisibility();
-
-getActiveSheds().forEach(id=>{
-const tr=document.querySelector(`#tbody tr[data-row="${id}"]`);if(!tr)return;
-const todayD=(s.sheds&&s.sheds[id])?s.sheds[id]:null;
-const prevD=(prevS&&prevS.sheds&&prevS.sheds[id])?prevS.sheds[id]:null;
-let speed=defaultSpeed(id),jin='';
-if(todayD){speed=todayD.speed==='36'?'36':'43';jin=todayD.jin!=null?todayD.jin:''}
-const todayEmpty=(jin===''||jin==null||!(parseFloat(jin)>0));
-if(todayEmpty&&prevD){speed=prevD.speed==='36'?'36':'43';if(prevD.jin!=null&&parseFloat(prevD.jin)>0)jin=prevD.jin}
-const sel=tr.querySelector('.speed-sel');
-sel.value=speed;syncSpeedSelectStyle(sel);
-tr.querySelector('.jin').value=jin;
-});
-updateYesterdayTips(prevS);
-calcAll();
-}
-
-/* 隐藏棚 */
 function openHideBox(){renderHideTags();document.getElementById('hideBox').classList.add('show')}
 function closeHideBox(){document.getElementById('hideBox').classList.remove('show')}
-function renderHideTags(){
-const box=document.getElementById('hideTags');let html='';
-ALL_SHEDS.forEach(id=>{
-const hidden=hiddenSheds.includes(id);
-html+=`<button type="button" class="hide-tag${hidden?' active':''}" onclick="toggleShed(${id})">${id}号</button>`;
-});
-box.innerHTML=html;
-}
-function toggleShed(id){
-collectStateFromUI();
-if(hiddenSheds.includes(id))hiddenSheds=hiddenSheds.filter(x=>x!==id);
-else hiddenSheds.push(id);
-saveHidden();renderHideTags();
-const prevRec=readLocalByDate(addDays(currentDate,-1));
-buildTable();
-applyStateToUI(state,prevRec?prevRec.data:null);
-collectStateFromUI();saveState();toast(hiddenSheds.includes(id)?`${id}号已隐藏`:`${id}号已显示`);
-}
+function renderHideTags(){const box=document.getElementById('hideTags');let html='';ALL_SHEDS.forEach(id=>{const hidden=hiddenSheds.includes(id);html+=`<button type="button" class="hide-tag${hidden?' active':''}" onclick="toggleShed(${id})">${id}号</button>`});box.innerHTML=html}
+function toggleShed(id){collectStateFromUI();if(hiddenSheds.includes(id))hiddenSheds=hiddenSheds.filter(x=>x!==id);else hiddenSheds.push(id);saveHidden();renderHideTags();const prevRec=readLocalByDate(addDays(currentDate,-1));buildTable();applyStateToUI(state,prevRec?prevRec.data:null);collectStateFromUI();saveState();toast(hiddenSheds.includes(id)?`${id}号已隐藏`:`${id}号已显示`)}
 
 function storageKey(d){return LOCAL_PREFIX+d}
 function readLocalByDate(d){try{const raw=localStorage.getItem(storageKey(d));if(!raw)return null;const p=JSON.parse(raw);if(p&&p.data)return p;return{updatedAt:0,data:p}}catch(e){return null}}
-function saveState(skipCloud){
-if(!currentDate)return;
-collectStateFromUI();
-try{localStorage.setItem(storageKey(currentDate),JSON.stringify({updatedAt:Date.now(),data:state}))}catch(e){}
-if(!skipCloud)scheduleCloudSave();
-}
-function loadState(d){
-currentDate=d;
-const rec=readLocalByDate(d);
-const prevRec=readLocalByDate(addDays(d,-1));
-undoStack=[];
-applyStateToUI(rec?rec.data:null,prevRec?prevRec.data:null);
-}
+function saveState(skipCloud){if(!currentDate)return;collectStateFromUI();try{localStorage.setItem(storageKey(currentDate),JSON.stringify({updatedAt:Date.now(),data:state}))}catch(e){}if(!skipCloud)scheduleCloudSave()}
+function loadState(d){currentDate=d;const rec=readLocalByDate(d);const prevRec=readLocalByDate(addDays(d,-1));undoStack=[];applyStateToUI(rec?rec.data:null,prevRec?prevRec.data:null)}
 function changeDate(delta){saveState(true);const input=document.getElementById('dateInput');const cur=input.value||getTodayStr();const next=addDays(cur,delta);input.value=next;loadState(next)}
 function goToday(){saveState(true);const t=getTodayStr();document.getElementById('dateInput').value=t;loadState(t)}
 
-function buildText(){
-const date=document.getElementById('dateInput').value||'';
-const shortDate=date.length>=10?`${Number(date.slice(5,7))}月${Number(date.slice(8,10))}号`:(date||'未填');
-const pourTime=getPourTime(),totalMin=getTotalMin(),mode=getMode();
-let pattern='连续';if(mode.workSeg>0)pattern=`工作${fmt(mode.workSeg,0)}停${fmt(mode.restSeg,0)}`;
-const lines=[];lines.push(`${shortDate} 投${fmt(pourTime,1)}秒 总${fmt(totalMin,0)}分 ${pattern}`);
-let sum=0;
-getActiveSheds().forEach(id=>{
-const tr=document.querySelector(`#tbody tr[data-row="${id}"]`);if(!tr)return;
-const jin=parseFloat(tr.querySelector('.jin').value),rec=tr.querySelector('.rec').textContent;
-if(isFinite(jin)&&jin>0){sum+=jin;lines.push(`${id}号 ${rec}秒 ${jin}斤`)}
-});
-lines.push(`合计 ${fmt(sum,1)}斤`);
-return lines.join('\n');
-}
+function buildText(){const date=document.getElementById('dateInput').value||'';const shortDate=date.length>=10?`${Number(date.slice(5,7))}月${Number(date.slice(8,10))}号`:(date||'未填');const pourTime=getPourTime(),totalMin=getTotalMin(),mode=getMode();let pattern='连续';if(mode.workSeg>0)pattern=`工作${fmt(mode.workSeg,0)}停${fmt(mode.restSeg,0)}`;const lines=[];lines.push(`${shortDate} 投${fmt(pourTime,1)}秒 总${fmt(totalMin,0)}分 ${pattern}`);let sum=0;getActiveSheds().forEach(id=>{const tr=document.querySelector(`#tbody tr[data-row="${id}"]`);if(!tr)return;const jin=parseFloat(tr.querySelector('.jin').value),rec=tr.querySelector('.rec').textContent;if(isFinite(jin)&&jin>0){sum+=jin;lines.push(`${id}号 ${rec}秒 ${jin}斤`)}});lines.push(`合计 ${fmt(sum,1)}斤`);return lines.join('\n')}
 function copyResult(){const text=buildText();if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(()=>toast('已复制，去微信粘贴')).catch(()=>openCopyBox(text))}else openCopyBox(text)}
 function openCopyBox(text){const box=document.getElementById('copyBox'),ta=document.getElementById('copyText');ta.value=text;box.classList.add('show');setTimeout(()=>{ta.focus();ta.select()},50)}
 function hideCopyBox(){document.getElementById('copyBox').classList.remove('show')}
 function copyFromBox(){const ta=document.getElementById('copyText');ta.select();try{if(document.execCommand('copy'))toast('已复制');else toast('请长按文本手动复制')}catch(e){toast('请长按文本手动复制')}}
 
 function getToken(){return localStorage.getItem(TOKEN_KEY)||''}
-function updateCloudTip(){
-const el=document.getElementById('cloudTip');if(!el)return;
-if(getToken()){el.textContent='☁️ 云端已配置：修改后会自动保存到网站';el.style.color='#0369a1';el.style.background='#e0f2fe';el.style.border='1px solid #bae6fd'}
-else{el.textContent='☁️ 未配置云端：记录只存本机，点这里配置';el.style.color='#b45309';el.style.background='#fff7ed';el.style.border='1px solid #fed7aa'}
-el.style.display='block';el.onclick=openCloudBox;
-}
+function updateCloudTip(){const el=document.getElementById('cloudTip');if(!el)return;if(getToken()){el.textContent='☁️ 云端已配置：修改后会自动保存到网站';el.style.color='#0369a1';el.style.background='#e0f2fe';el.style.border='1px solid #bae6fd'}else{el.textContent='☁️ 未配置云端：记录只存本机，点这里配置';el.style.color='#b45309';el.style.background='#fff7ed';el.style.border='1px solid #fed7aa'}el.style.display='block';el.onclick=openCloudBox}
 function openCloudBox(){document.getElementById('tokenInput').value=getToken();document.getElementById('cloudBox').classList.add('show')}
 function hideCloudBox(){document.getElementById('cloudBox').classList.remove('show')}
 function saveToken(){const v=document.getElementById('tokenInput').value.trim();if(!v){toast('请填写 Token');return}localStorage.setItem(TOKEN_KEY,v);hideCloudBox();updateCloudTip();toast('Token 已保存，开始上传…');cloudPush(true)}
@@ -468,48 +315,11 @@ function decodeBase64(b){return decodeURIComponent(escape(atob(String(b||'').rep
 function apiHeaders(){return{Authorization:'Bearer '+getToken(),Accept:'application/vnd.github+json'}}
 function collectLocalAll(){const out={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(LOCAL_PREFIX)===0){const date=k.slice(LOCAL_PREFIX.length);try{const obj=JSON.parse(localStorage.getItem(k));if(obj&&obj.data)out[date]=obj;else if(obj)out[date]={updatedAt:0,data:obj}}catch(e){}}}return out}
 function mergeRemoteIntoLocal(remote){if(!remote||typeof remote!=='object')return;Object.keys(remote).forEach(date=>{if(date==='_hiddenSheds')return;const r=remote[date];if(!r||!r.data)return;let local=null;try{local=JSON.parse(localStorage.getItem(storageKey(date))||'null')}catch(e){}if(!local||!local.updatedAt||(r.updatedAt||0)>(local.updatedAt||0)){try{localStorage.setItem(storageKey(date),JSON.stringify({updatedAt:r.updatedAt||Date.now(),data:r.data}))}catch(e){}}})}
-async function cloudPull(showToast){
-const token=getToken();if(!token){if(showToast)toast('请先配置云端 Token');return}
-try{
-const res=await fetch(`https://api.github.com/repos/${REPO}/contents/${CLOUD_PATH}?t=${Date.now()}`,{headers:apiHeaders()});
-if(res.status===404){if(showToast)toast('云端暂无记录');return}
-if(!res.ok){const err=await res.json().catch(()=>({}));throw new Error(err.message||('HTTP '+res.status))}
-const json=await res.json(),text=decodeBase64(json.content||''),remote=JSON.parse(text||'{}');
-if(Array.isArray(remote._hiddenSheds)){hiddenSheds=remote._hiddenSheds;saveHidden()}
-mergeRemoteIntoLocal(remote);renderHideTags();loadState(currentDate);
-if(showToast)toast('已从云端下载并合并');
-}catch(e){if(showToast)toast('云端读取失败：'+e.message)}
-}
-async function cloudPush(showToast){
-const token=getToken();if(!token){if(showToast)toast('请先配置云端 Token');return}
-if(cloudBusy){cloudQueued=true;return}cloudBusy=true;
-try{
-let remote={},sha=null;
-const getRes=await fetch(`https://api.github.com/repos/${REPO}/contents/${CLOUD_PATH}?t=${Date.now()}`,{headers:apiHeaders()});
-if(getRes.ok){const j=await getRes.json();sha=j.sha;try{remote=JSON.parse(decodeBase64(j.content||'')||'{}')}catch(e){remote={}}}
-else if(getRes.status!==404){const err=await getRes.json().catch(()=>({}));throw new Error(err.message||('HTTP '+getRes.status))}
-const local=collectLocalAll();
-Object.keys(local).forEach(date=>{const l=local[date],r=remote[date];if(!r||(l.updatedAt||0)>=(r.updatedAt||0))remote[date]=l});
-remote._hiddenSheds=hiddenSheds;
-const body={message:'update interval records '+new Date().toISOString(),content:encodeBase64(JSON.stringify(remote,null,2))};
-if(sha)body.sha=sha;
-const putRes=await fetch(`https://api.github.com/repos/${REPO}/contents/${CLOUD_PATH}`,{method:'PUT',headers:{...apiHeaders(),'Content-Type':'application/json'},body:JSON.stringify(body)});
-if(!putRes.ok){const err=await putRes.json().catch(()=>({}));throw new Error(err.message||('HTTP '+putRes.status))}
-if(showToast)toast('已保存到网站');
-}catch(e){if(showToast)toast('云端保存失败：'+e.message)}
-finally{cloudBusy=false;if(cloudQueued){cloudQueued=false;setTimeout(()=>cloudPush(false),800)}}
-}
+async function cloudPull(showToast){const token=getToken();if(!token){if(showToast)toast('请先配置云端 Token');return}try{const res=await fetch(`https://api.github.com/repos/${REPO}/contents/${CLOUD_PATH}?t=${Date.now()}`,{headers:apiHeaders()});if(res.status===404){if(showToast)toast('云端暂无记录');return}if(!res.ok){const err=await res.json().catch(()=>({}));throw new Error(err.message||('HTTP '+res.status))}const json=await res.json(),text=decodeBase64(json.content||''),remote=JSON.parse(text||'{}');if(Array.isArray(remote._hiddenSheds)){hiddenSheds=remote._hiddenSheds;saveHidden()}mergeRemoteIntoLocal(remote);renderHideTags();loadState(currentDate);if(showToast)toast('已从云端下载并合并')}catch(e){if(showToast)toast('云端读取失败：'+e.message)}}
+async function cloudPush(showToast){const token=getToken();if(!token){if(showToast)toast('请先配置云端 Token');return}if(cloudBusy){cloudQueued=true;return}cloudBusy=true;try{let remote={},sha=null;const getRes=await fetch(`https://api.github.com/repos/${REPO}/contents/${CLOUD_PATH}?t=${Date.now()}`,{headers:apiHeaders()});if(getRes.ok){const j=await getRes.json();sha=j.sha;try{remote=JSON.parse(decodeBase64(j.content||'')||'{}')}catch(e){remote={}}}else if(getRes.status!==404){const err=await getRes.json().catch(()=>({}));throw new Error(err.message||('HTTP '+getRes.status))}const local=collectLocalAll();Object.keys(local).forEach(date=>{const l=local[date],r=remote[date];if(!r||(l.updatedAt||0)>=(r.updatedAt||0))remote[date]=l});remote._hiddenSheds=hiddenSheds;const body={message:'update interval records '+new Date().toISOString(),content:encodeBase64(JSON.stringify(remote,null,2))};if(sha)body.sha=sha;const putRes=await fetch(`https://api.github.com/repos/${REPO}/contents/${CLOUD_PATH}`,{method:'PUT',headers:{...apiHeaders(),'Content-Type':'application/json'},body:JSON.stringify(body)});if(!putRes.ok){const err=await putRes.json().catch(()=>({}));throw new Error(err.message||('HTTP '+putRes.status))}if(showToast)toast('已保存到网站')}catch(e){if(showToast)toast('云端保存失败：'+e.message)}finally{cloudBusy=false;if(cloudQueued){cloudQueued=false;setTimeout(()=>cloudPush(false),800)}}}
 function scheduleCloudSave(){if(!getToken())return;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>{cloudPush(false)},2500)}
-
 let toastTimer;function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2200)}
-
-function init(){
-const dateInput=document.getElementById('dateInput'),today=getTodayStr();
-dateInput.value=today;
-buildTable();loadState(today);updateCloudTip();renderHideTags();
-dateInput.addEventListener('change',function(){saveState(true);const newDate=this.value||today;loadState(newDate)});
-if(getToken())cloudPull(false);
-}
+function init(){const dateInput=document.getElementById('dateInput'),today=getTodayStr();dateInput.value=today;buildTable();loadState(today);updateCloudTip();renderHideTags();dateInput.addEventListener('change',function(){saveState(true);const newDate=this.value||today;loadState(newDate)});if(getToken())cloudPull(false)}
 init();
 </script>
 </body>
